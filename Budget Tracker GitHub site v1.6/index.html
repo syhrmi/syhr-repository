@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d6b5b">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Monthly Budget Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: month summary on top, a two-tab switch for the 15th and month-end pay periods, then shared Goals and Debts below. */
+:root {
+  --bg: #f2f5f4; --surface: #ffffff; --fg: #15231f; --muted: #5b6b66; --line: #d6dfdc;
+  --accent: #0d6b5b; --accent-soft: #dcefe9; --good: #1a7a43; --warn: #a56200; --bad: #b3261e;
+  --field: #f7faf9; --on-accent: #ffffff;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s-other: #9aa8a3;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1816; --surface: #17231f; --fg: #e4eeea; --muted: #8fa39c; --line: #2a3a35;
+  --accent: #4cc4ab; --accent-soft: #1b3a33; --good: #5fcf8a; --warn: #e3a645; --bad: #ff8a80; --field: #121d1a; --on-accent: #0f1816; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s-other: #5c6e68; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1816; --surface: #17231f; --fg: #e4eeea; --muted: #8fa39c; --line: #2a3a35;
+  --accent: #4cc4ab; --accent-soft: #1b3a33; --good: #5fcf8a; --warn: #e3a645; --bad: #ff8a80; --field: #121d1a; --on-accent: #0f1816; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s-other: #5c6e68; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); padding-block: 20px calc(84px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1 { font-size: 1.5rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 1.15rem; margin: 0; text-wrap: balance; }
+h3 { font-size: .8rem; margin: 0; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+p { margin: 0; }
+input[type=number] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+header.top .sub { color: var(--muted); margin-top: 4px; max-width: 56ch; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 6px 12px; border-radius: 6px; }
+button:hover { border-color: var(--accent); }
+button.ghost { border-style: dashed; color: var(--muted); }
+button.x { padding: 2px 8px; color: var(--muted); border-color: transparent; background: transparent; }
+button.x:hover { color: var(--bad); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+input[type=text], input[type=number], input[type=month], select {
+  font: inherit; color: var(--fg); background: var(--field); border: 1px solid var(--line);
+  border-radius: 5px; padding: 5px 8px; width: 100%; min-width: 0; }
+input[type=number] { text-align: right; }
+select { width: auto; padding-right: 4px; }
+input:focus, select:focus { border-color: var(--accent); }
+
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line);
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.summary > div { background: var(--surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.summary .v { font-family: var(--mono); font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.summary .l { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.pos { color: var(--good); } .neg { color: var(--bad); }
+
+details.howto { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+details.howto summary { cursor: pointer; font-weight: 600; }
+.howto dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 0; }
+.howto dt { font-weight: 600; } .howto dd { margin: 0; color: var(--muted); }
+@media (max-width: 560px) { .howto dl { grid-template-columns: 1fr; gap: 0; } .howto dd { margin-bottom: 8px; } }
+
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tab { text-align: left; padding: 7px 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 2px; background: var(--surface); }
+.tab .t { font-weight: 600; }
+.tab .s { font-family: var(--mono); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+
+.period { display: flex; flex-direction: column; gap: 26px; }
+section.block { display: flex; flex-direction: column; gap: 10px; }
+.block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; border-bottom: 2px solid var(--fg); padding-bottom: 6px; }
+.block-head .total { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.hint { color: var(--muted); font-size: .88rem; max-width: 75ch; }
+.hint b { color: var(--fg); font-weight: 600; }
+
+.tablebox { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; min-width: 520px; }
+th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 8px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th.r, td.r { text-align: right; }
+td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+td.calc { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; padding-inline: 10px; }
+td.del { width: 36px; }
+td.empty { color: var(--muted); font-size: .88rem; padding: 10px 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; min-width: 70px; }
+.bar > i { display: block; height: 100%; background: var(--accent); }
+.bar.over > i { background: var(--bad); }
+.pill { display: inline-block; font-size: .72rem; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 600; white-space: nowrap; }
+tr.target td { background: var(--accent-soft); }
+
+.avalanche { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.card .big { font-family: var(--mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; font-weight: 500; }
+.card .small { color: var(--muted); font-size: .85rem; }
+.note { font-size: .82rem; color: var(--muted); }
+.example { color: var(--warn); font-size: .82rem; }
+.shared { border-top: 1px solid var(--line); padding-top: 24px; display: flex; flex-direction: column; gap: 26px; }
+.goalgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.gcard { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gcard .gh { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.gcard .gn { font-weight: 600; overflow-wrap: anywhere; }
+.gcard .gp { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+.gcard .gv { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: .82rem; color: var(--muted); }
+.gbar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; display: flex; }
+.gbar i { display: block; height: 100%; background: var(--accent); }
+.gbar i.n { opacity: .4; }
+.planner { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.planner .card { gap: 12px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.pfield { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pfield label { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.pdiv { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.pans { display: flex; flex-direction: column; gap: 2px; background: var(--accent-soft); border-radius: 6px; padding: 10px 12px; min-height: 2.6em; }
+.pans:empty { display: none; }
+.pbig { font-family: var(--mono); font-size: 1.05rem; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pans .note { color: var(--muted); }
+.prow { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.prow:last-child { border-bottom: 0; }
+.prow span:first-child { overflow-wrap: anywhere; }
+.prow span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dialog textarea { font: 12px/1.4 var(--mono); color: var(--fg); background: var(--field); border: 1px solid var(--line); border-radius: 5px; padding: 8px; width: 100%; resize: vertical; }
+.ver { text-align: center; font-family: var(--mono); font-size: .75rem; opacity: .85; }
+th.c, td.c { text-align: center; }
+.paidcell { width: 48px; }
+.paidcell input { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+tr.paid input[type=text] { text-decoration: line-through; color: var(--muted); }
+.dfield.dcheck { flex-direction: row; align-items: center; justify-content: space-between; }
+.dialog .dcheck input { width: 20px; height: 20px; accent-color: var(--accent); }
+button.danger { background: var(--bad); color: var(--surface); border-color: var(--bad); font-weight: 600; }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(8, 16, 14, .55); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.dialog { background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; width: min(420px, 100%); max-height: 100%; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
+.dialog form { display: flex; flex-direction: column; gap: 12px; }
+.dfield { display: flex; flex-direction: column; gap: 4px; }
+.dfield label { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.dialog input, .dialog select { font-size: 16px; padding: 8px 10px; width: 100%; }
+.dialog input[type=number] { text-align: left; }
+.dactions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+.dialog .note:empty { display: none; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; border-radius: 0; background: transparent; padding: 5px 12px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chartwrap { display: flex; flex-wrap: wrap; gap: 20px 36px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+#donut { width: 220px; max-width: 100%; height: auto; flex: none; margin-inline: auto; }
+#donut circle.slice { fill: none; cursor: pointer; transition: stroke-width .12s; }
+#donut circle.slice:hover, #donut circle.slice:focus { stroke-width: 38; outline: none; }
+#donut text { fill: var(--fg); text-anchor: middle; pointer-events: none; }
+#chartList { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; }
+.crow { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 3.2em; gap: 10px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.crow:last-child { border-bottom: 0; }
+.crow:hover { background: var(--field); }
+.crow .sw { width: 12px; height: 12px; border-radius: 3px; }
+.crow .nm { overflow-wrap: anywhere; }
+.crow .am { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.crow .pc { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+.chart-empty { color: var(--muted); padding: 8px 4px; }
+@media (prefers-reduced-motion: no-preference) { .bar > i { transition: width .25s; } }
+
+/* bottom bar + pages */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.page { display: flex; flex-direction: column; gap: 26px; }
+#page-pay { gap: 14px; }
+.paybar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); padding: 6px 0 8px; box-shadow: 0 1px 0 var(--line); }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.navin { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 640px; margin: 0 auto; }
+.nav button { border: 0; border-radius: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 58px; padding: 8px 0 6px; font-size: .62rem; font-weight: 500; line-height: 1.1; min-width: 0; }
+.nav button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav button:hover { color: var(--fg); }
+.nav button[aria-current="page"] { color: var(--accent); font-weight: 600; box-shadow: inset 0 2px 0 var(--accent); background: var(--accent-soft); }
+/* settings */
+.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.preset { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 7px; text-align: left; font-size: .82rem; }
+.preset[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.preset .pv { height: 34px; border-radius: 5px; border: 1px solid rgba(128, 128, 128, .35); display: flex; align-items: center; gap: 6px; padding: 0 6px; }
+.preset .pv i { width: 24px; height: 16px; border-radius: 3px; display: block; border: 1px solid rgba(128, 128, 128, .35); }
+.preset .pv b { width: 12px; height: 12px; border-radius: 50%; display: block; margin-left: auto; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.cfield { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.cfield input[type=color] { width: 40px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; flex: none; }
+.cfield label { font-weight: 600; font-size: .85rem; display: block; }
+.cfield code { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+details.howto summary + .cgrid, details.howto summary + .hint { margin-top: 12px; }
+.flow { display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.frow { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.frow .fl { font-size: .85rem; color: var(--muted); }
+.frow .am { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ftrack { height: 18px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.ftrack i { display: block; height: 100%; width: 0; border-radius: 4px; }
+@media (prefers-reduced-motion: no-preference) { .ftrack i { transition: width .25s; } }
+#histEdit h3 { margin-top: 6px; }
+
+/* history */
+#histChart { width: 100%; height: auto; display: block; }
+#histChart text { fill: var(--muted); font-size: 11px; }
+#histChart .bi { fill: var(--s1); } #histChart .bs { fill: var(--s2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; color: var(--muted); font-size: .85rem; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.hrow { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.hrow:last-child { border-bottom: 0; }
+.hrow .nm { overflow-wrap: anywhere; }
+.hrow .am { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.hrow .d { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.hbar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.hbar i { display: block; height: 100%; background: var(--accent); }
+.hlist { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="pageTitle">Monthly Budget Tracker</h1>
+      <p class="sub" id="pageSub"></p>
+    </div>
+  </header>
+
+  <section class="page" id="page-home" data-pages="home">
+    <div class="tools">
+      <label for="month" class="note">Month</label>
+      <input type="month" id="month" style="width:auto">
+      <button id="nextMonth" title="Carry goals forward and reset the month's bills and expenses">Start next month</button>
+    </div>
+    <p class="example" id="exampleNote">Example numbers are loaded so you can see how it works. Replace them or use Clear examples in Settings.</p>
+    <div class="summary" id="summary"></div>
+    <section class="block" id="goalStrip" hidden>
+    <div class="block-head"><h2>Goal progress</h2><span class="total num" id="goalStripNote"></span></div>
+    <div class="goalgrid" id="goalGrid"></div>
+    <p class="note" id="reachedNote"></p>
+  </section>
+    <section class="block" id="flowBlock">
+      <div class="block-head"><h2>Money in vs out</h2><span class="total num" id="flowTotal"></span></div>
+      <div class="flow" id="flow">
+        <div class="frow"><span class="fl">Money in</span><div class="ftrack"><i id="flowIn" style="background:var(--s1)"></i></div><span class="am" id="flowInV"></span></div>
+        <div class="frow"><span class="fl">Spent so far</span><div class="ftrack"><i id="flowOut" style="background:var(--s2)"></i></div><span class="am" id="flowOutV"></span></div>
+        <div class="frow"><span class="fl">Planned out</span><div class="ftrack"><i id="flowPlan" style="background:var(--s2);opacity:.45"></i></div><span class="am" id="flowPlanV"></span></div>
+      </div>
+      <p class="note" id="flowNote"></p>
+    </section>
+    <section class="block" id="chartBlock">
+    <div class="block-head"><h2>Where the money goes</h2><span class="total num" id="chartTotal"></span></div>
+    <p class="hint">Each slice is one bill or expense, using the names you entered. Colors repeat after eight items, so use the list beside the chart, which names every slice with its amount and share. Hover or tab onto a slice to see it in the centre.</p>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Measure"><button type="button" data-mode="actual" aria-pressed="true">Spent so far</button><button type="button" data-mode="budget" aria-pressed="false">Budgeted</button></div>
+      <div class="seg" role="group" aria-label="Period"><button type="button" data-scope="all" aria-pressed="true">Whole month</button><button type="button" data-scope="0" aria-pressed="false">1st pay</button><button type="button" data-scope="1" aria-pressed="false">2nd pay</button></div>
+    </div>
+    <div class="chartwrap">
+      <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="Spending breakdown"></svg>
+      <div id="chartList"></div>
+    </div>
+    <p class="note" id="chartNote"></p>
+  </section>
+  </section>
+
+  <section class="page" id="page-pay" data-pages="income bills expenses">
+    <div class="paybar"><div class="tabs" role="tablist" aria-label="Pay period">
+      <button class="tab" role="tab" id="tab0" aria-controls="period0" aria-selected="true"><span class="t">1st pay · the 15th</span><span class="s" id="tabS0"></span></button>
+      <button class="tab" role="tab" id="tab1" aria-controls="period1" aria-selected="false"><span class="t">2nd pay · month-end</span><span class="s" id="tabS1"></span></button>
+    </div></div>
+    <div id="periods"></div>
+  </section>
+
+  <section class="page" id="page-goals" data-pages="goals">
+    <section class="block">
+      <div class="block-head"><h2>Goals</h2><span class="total num" id="goalTotal"></span></div>
+      <p class="hint"><b>Enter:</b> goal name, <b>target</b>, <b>saved so far</b>, <b>this month</b> (what you add now) and which pay it comes from. Months left assumes you repeat that amount. A goal stays on the list until it reaches its target: press <b>Start next month</b> at the top to add this month's amount to Saved so far.</p>
+      <div class="tablebox"><table style="min-width:780px">
+        <thead><tr><th>Goal</th><th class="r">Target</th><th class="r">Saved so far</th><th class="r">This month</th><th>Paid from</th><th>Progress</th><th class="r">Months left</th><th></th></tr></thead>
+        <tbody id="goalBody"></tbody>
+      </table></div>
+      <div class="row"><button id="addGoal">+ Add goal</button></div>
+    </section>
+    <section class="block" id="planner">
+      <div class="block-head"><h2>Goal planner</h2><span class="total num">What-if only</span></div>
+      <p class="hint">Try numbers here without changing your budget. Pick a goal to start from its figures, then change anything. Finish dates count from the current month.</p>
+      <div class="planner">
+        <div class="card">
+          <h3>One goal</h3>
+          <div class="pfield"><label for="plGoal">Goal</label><select id="plGoal" style="width:100%"></select></div>
+          <div class="pgrid">
+            <div class="pfield"><label for="plT">Target</label><input type="number" id="plT" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+            <div class="pfield"><label for="plS">Saved so far</label><input type="number" id="plS" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+            <div class="pfield"><label for="plRate">Interest % a year</label><input type="number" id="plRate" min="0" step="0.1" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div class="pdiv">
+            <div class="pfield"><label for="plC">If I save this much per month</label><input type="number" id="plC" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+            <div class="pans" id="plA" aria-live="polite"></div>
+          </div>
+          <div class="pdiv">
+            <div class="pfield"><label for="plN">I want to finish in this many months</label><input type="number" id="plN" min="1" step="1" inputmode="numeric" placeholder="12"></div>
+            <div class="pans" id="plB" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>All goals together</h3>
+          <div class="pfield"><label for="plX">I can put this much per month toward goals</label><input type="number" id="plX" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+          <div class="pans" id="plAllA" aria-live="polite"></div>
+          <div class="pdiv">
+            <div class="pfield"><label for="plY">I want every goal done in this many months</label><input type="number" id="plY" min="1" step="1" inputmode="numeric" placeholder="12"></div>
+            <div class="pans" id="plAllB" aria-live="polite"></div>
+          </div>
+          <p class="note">Money is split so every goal finishes at the same time. No interest is counted here. Goals already met are left out.</p>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="page" id="page-debts" data-pages="debts">
+    <section class="block">
+      <div class="block-head"><h2>Debts (avalanche order)</h2><span class="total num" id="debtTotal"></span></div>
+      <p class="hint"><b>Enter:</b> name, current <b>balance</b>, yearly <b>APR %</b>, <b>minimum</b>, and which pay the minimum comes from. Rows re-sort by highest APR when you finish editing a field. The top row is the target: minimums on everything, all extra money on that one.</p>
+      <div class="tablebox"><table style="min-width:860px">
+        <thead><tr><th>Order</th><th>Debt</th><th class="r">Balance</th><th class="r" title="Annual percentage rate">APR %</th><th class="r">Minimum</th><th>Paid from</th><th class="r" title="Minimum plus extra if it is the target">Pay this month</th><th class="r" title="Month this debt reaches zero under the plan">Paid off</th><th></th></tr></thead>
+        <tbody id="debtBody"></tbody>
+      </table></div>
+      <div class="row">
+        <button id="addDebt">+ Add debt</button>
+        <label for="extra" class="note">Extra per month</label>
+        <input type="number" id="extra" min="0" step="10" style="width:110px">
+        <label for="extraFrom" class="note">taken from</label>
+        <select id="extraFrom"><option value="0">1st pay (15th)</option><option value="1">2nd pay (month-end)</option></select>
+      </div>
+      <div class="avalanche" id="avalanche"></div>
+      <p class="note">Projection assumes rates and minimums stay the same, interest is added monthly (APR / 12), and money from a paid-off debt rolls to the next target. Treat it as an estimate.</p>
+    </section>
+  </section>
+
+  <section class="page" id="page-history" data-pages="history">
+    <section class="block" id="histEdit" hidden>
+      <div class="block-head"><h2 id="editTitle"></h2><button type="button" class="primary" id="editDone">Done</button></div>
+      <p class="hint">Fix anything you missed. Changes save as you type and update History right away.</p>
+      <div class="pgrid">
+        <div class="pfield"><label for="edInc">Income (take-home total)</label><input type="number" id="edInc" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+        <div class="pfield"><label for="edSaved">Put toward goals</label><input type="number" id="edSaved" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+        <div class="pfield"><label for="edDebt">Debt payments</label><input type="number" id="edDebt" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <h3>Bills</h3>
+      <div class="tablebox"><table style="min-width:360px"><thead><tr><th>Bill</th><th class="r">Amount</th><th></th></tr></thead><tbody id="editBills"></tbody></table></div>
+      <div class="row"><button type="button" id="editAddBill">+ Add bill</button></div>
+      <h3>Expenses</h3>
+      <div class="tablebox"><table style="min-width:360px"><thead><tr><th>Category</th><th class="r">Spent</th><th></th></tr></thead><tbody id="editExp"></tbody></table></div>
+      <div class="row"><button type="button" id="editAddExp">+ Add expense</button></div>
+      <p class="note" id="editSum"></p>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Income vs spending</h2><span class="total num" id="histNote"></span></div>
+      <p class="hint" id="histEmpty">Each time you press <b>Start next month</b> on Home, that month is saved here. The month you are in shows live, marked "so far".</p>
+      <div class="chartwrap" id="histBox" style="display:block"><svg id="histChart" role="img" aria-label="Income and spending by month"></svg>
+        <div class="legend"><span><i style="background:var(--s1)"></i>Income</span><span><i style="background:var(--s2)"></i>Bills + spending</span></div></div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Month by month</h2></div>
+      <div class="tablebox"><table style="min-width:600px"><thead><tr><th>Month</th><th class="r">Income</th><th class="r">Bills</th><th class="r">Spending</th><th class="r">Saved + debt</th><th class="r">Left over</th><th></th></tr></thead><tbody id="histBody"></tbody></table></div>
+      <p class="note">Bills are the amounts you listed. Spending is the Actual column in Expenses. Saved + debt is what went to goals and debt payments.</p>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Spending habits</h2><span class="total num" id="habitNote"></span></div>
+      <p class="hint">Average per month for each bill and expense, across your saved months.</p>
+      <div class="hlist" id="habits"></div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Track one item</h2></div>
+      <p class="hint">Pick a bill or expense to see how it changed from month to month.</p>
+      <div class="row"><select id="trackSel" aria-label="Item to track" style="width:100%;max-width:360px"></select></div>
+      <div class="stats" id="trackStats"></div>
+      <div class="hlist" id="trackList"></div>
+    </section>
+  </section>
+
+  <section class="page" id="page-settings" data-pages="settings">
+    <section class="block">
+      <div class="block-head"><h2>Colors</h2><button type="button" id="themeReset">Reset to default</button></div>
+      <p class="hint">Pick a ready-made look, then fine-tune any color. Saved on this device only.</p>
+      <div class="presets" id="presets"></div>
+      <div class="cgrid" id="pickers"></div>
+      <details class="howto"><summary>Chart colors</summary>
+        <p class="hint">The eight colors used for pie slices, in order. Slices after the eighth reuse them.</p>
+        <div class="cgrid" id="seriesPickers" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:12px"><button type="button" id="seriesReset">Reset chart colors</button></div>
+      </details>
+      <p class="note neg" id="contrastNote" role="status"></p>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Your data</h2></div>
+      <p class="hint">Everything is saved in this browser only. Backup lets you copy or restore your numbers (colors are not included). Clear removes the example rows, or everything once you have entered your own.</p>
+      <div class="row">
+        <button id="backup" title="Download, copy or restore a backup of your data">Backup and restore</button>
+        <button id="clear" class="ghost" title="Removes the example rows so you can start with your own numbers">Clear examples</button>
+      </div>
+    </section>
+    <details class="howto">
+    <summary>How each section works</summary>
+    <dl>
+      <dt>Take-home</dt><dd>What the deposit for that pay period is, after tax. One row per source; most people have one row per pay.</dd>
+      <dt>Fixed bills</dt><dd>Costs that are about the same each month. Put each bill in the pay period you will pay it from, enter its amount, and tick Paid once it is paid. Ticked bills count as spent.</dd>
+      <dt>Expenses</dt><dd>Costs that vary: groceries, gas, eating out. Pick a category from the list, or choose Other to type your own. Budget what that half of the month can afford, then keep Actual updated as you spend.</dd>
+      <dt>Goals</dt><dd>Name, the finish amount, what is saved so far and what you add this month. "Paid from" picks which pay period the money comes out of.</dd>
+      <dt>History</dt><dd>Saved automatically when you press Start next month. Press Edit on a saved month to fix anything you forgot. Use it to see how income, bills and each spending category move over time.</dd>
+      <dt>Debts</dt><dd>Balance owed today, yearly APR %, and the minimum payment. "Paid from" is the pay period you make the minimum in. Extra money goes to the highest APR first.</dd>
+      <dt>Left after this pay</dt><dd>Take-home minus everything planned for that pay period (bills, expenses, goals, debts). Green means money to spare, red means you are short.</dd>
+    </dl>
+  </details>
+  </section>
+
+  <p class="note ver" id="ver">Budget Tracker v1.6 · updated Dec 12, 2026</p>
+</div>
+
+<nav class="nav" id="nav" aria-label="Sections"><div class="navin"><button type="button" data-go="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button type="button" data-go="income"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg><span>Income</span></button><button type="button" data-go="bills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Bills</span></button><button type="button" data-go="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Expenses</span></button><button type="button" data-go="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Goals</span></button><button type="button" data-go="debts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg><span>Debts</span></button><button type="button" data-go="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span></button><button type="button" data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M19 6h1"/><circle cx="16" cy="6" r="2.5"/><path d="M4 12h1M11 12h9"/><circle cx="8" cy="12" r="2.5"/><path d="M4 18h11M21 18h-1"/><circle cx="18" cy="18" r="2.5"/></svg><span>Settings</span></button></div></nav>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h2 id="dlgTitle"></h2>
+    <form id="dlgForm" novalidate></form>
+    <p class="note neg" id="dlgErr" role="alert"></p>
+    <p class="note pos" id="dlgOk" role="status"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'budget-tracker-v2', OLD = 'budget-tracker-v1', TABKEY = 'budget-tracker-tab';
+  var cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
+  function money(n) { return cad.format(n || 0); }
+  function monthStr(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  var NAMES = ['1st pay (15th)', '2nd pay (month-end)'];
+
+  function period(pay, fix, vari) { return { income: pay, fix: fix, vari: vari }; }
+  function sample() {
+    return {
+      month: monthStr(new Date()), example: true, extra: 300, extraFrom: 1,
+      periods: [
+        period([{ n: 'Salary take-home (example)', e: 2100 }],
+          [{ n: 'Rent (example)', b: 1250, a: 1250 }, { n: 'Phone and internet (example)', b: 120, a: 120 }],
+          [{ n: 'Groceries (example)', b: 220, a: 140 }, { n: 'Gas (example)', b: 80, a: 60 }, { n: 'Eating out (example)', b: 50, a: 65 }, { n: 'Fun (example)', b: 40, a: 10 }]),
+        period([{ n: 'Salary take-home (example)', e: 2100 }],
+          [{ n: 'Insurance (example)', b: 140, a: 0 }, { n: 'Utilities (example)', b: 110, a: 0 }],
+          [{ n: 'Groceries (example)', b: 230, a: 0 }, { n: 'Gas (example)', b: 80, a: 0 }, { n: 'Eating out (example)', b: 50, a: 0 }, { n: 'Fun (example)', b: 40, a: 0 }])
+      ],
+      goals: [{ n: 'Emergency fund (example)', t: 3000, s: 800, m: 200, p: 0 }, { n: 'Winter tires (example)', t: 900, s: 300, m: 100, p: 1 }],
+      debts: [
+        { n: 'Store card (example)', b: 1400, r: 26.99, m: 45, p: 0 },
+        { n: 'Credit card (example)', b: 3800, r: 19.99, m: 95, p: 1 },
+        { n: 'Car loan (example)', b: 9200, r: 6.9, m: 280, p: 1 }
+      ]
+    };
+  }
+  function blank(month) {
+    return { month: month, example: false, extra: 0, extraFrom: 1, periods: [period([], [], []), period([], [], [])], goals: [], debts: [] };
+  }
+
+  var S = null;
+  try { var raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : null; } catch (e) { S = null; }
+  if (!S || !S.periods) {
+    var old = null;
+    try { var o = localStorage.getItem(OLD); old = o ? JSON.parse(o) : null; } catch (e) { old = null; }
+    if (old && old.income && !old.example) {
+      // bring a real v1 budget across: its income and bills land in the 1st pay, the 2nd starts empty
+      S = blank(old.month || monthStr(new Date()));
+      S.periods[0] = period(old.income || [], old.fix || [], old.vari || []);
+      S.goals = (old.goals || []).map(function (g) { g.p = 0; return g; });
+      S.debts = (old.debts || []).map(function (d) { d.p = 0; return d; });
+      S.extra = old.extra || 0;
+    } else S = sample();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  S.reached = S.reached || [];
+  // bills used to have an Actual amount; a bill with one counts as paid, at its amount
+  S.periods.forEach(function (P) {
+    P.fix.forEach(function (o) {
+      if (o.paid === undefined) { o.paid = num(o.a) > 0; if (!num(o.b) && num(o.a)) o.b = o.a; }
+    });
+  });
+
+  function $(id) { return document.getElementById(id); }
+  function num(v) { var x = parseFloat(v); return isFinite(x) ? x : 0; }
+  function sum(a, k) { return a.reduce(function (t, o) { return t + num(o[k]); }, 0); }
+  function paidSum(list) { return list.reduce(function (t, o) { return t + (o.paid ? num(o.b) : 0); }, 0); }
+  // what a goal can still take this month: never more than it has left to reach its target
+  function goalEff(g) { var t = num(g.t), m = num(g.m); return t > 0 ? Math.min(m, Math.max(0, t - num(g.s))) : m; }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k]; else if (k === 'class') n.className = attrs[k]; else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+  function inputCell(list, i, key, type, opts) {
+    opts = opts || {};
+    var inp = el('input', { type: type, 'aria-label': opts.label || key });
+    if (type === 'number') { inp.min = 0; inp.step = opts.step || '0.01'; inp.placeholder = '0'; } else inp.placeholder = opts.ph || '';
+    var cur = list[i][key];
+    inp.value = cur === undefined || (type === 'number' && !cur) ? '' : cur;
+    if (type === 'number') inp.addEventListener('focus', function () { inp.select(); });
+    inp.addEventListener('input', function () { list[i][key] = type === 'number' ? num(inp.value) : inp.value; save(); recalc(); });
+    if (opts.resort) inp.addEventListener('change', renderDebts);
+    return el('td', { class: type === 'number' ? 'r' : '' }, [inp]);
+  }
+  function payCell(list, i, label) {
+    var sel = el('select', { 'aria-label': label || 'Paid from' });
+    NAMES.forEach(function (nm, k) { var o = el('option', { value: k, text: k === 0 ? '1st pay' : '2nd pay' }); sel.appendChild(o); });
+    sel.value = String(list[i].p || 0);
+    sel.addEventListener('change', function () { list[i].p = parseInt(sel.value, 10); save(); recalc(); });
+    return el('td', {}, [sel]);
+  }
+  function delCell(list, i, rerender) {
+    var b = el('button', { class: 'x', 'aria-label': 'Remove row', text: '✕' });
+    b.addEventListener('click', function () { list.splice(i, 1); save(); rerender(); recalc(); });
+    return el('td', { class: 'del' }, [b]);
+  }
+  function calcCell(cls) { return el('td', { class: 'calc ' + (cls || '') }); }
+
+  /* ---------- Avalanche ---------- */
+  function simulate(debts, extra, rollover) {
+    var d = debts.map(function (x) { return { id: x.id, bal: num(x.b), r: num(x.r) / 100 / 12, m: num(x.m), done: null }; })
+      .filter(function (x) { return x.bal > 0; });
+    var order = d.slice().sort(function (a, b) { return b.r - a.r; });
+    var budget = order.reduce(function (t, x) { return t + x.m; }, 0) + extra;
+    var months = 0, interest = 0, MAX = 1200;
+    while (order.some(function (x) { return x.bal > 0.005; }) && months < MAX) {
+      months++;
+      order.forEach(function (x) { if (x.bal > 0) { var i = x.bal * x.r; x.bal += i; interest += i; } });
+      var pool = rollover ? budget : extra;
+      order.forEach(function (x) { if (x.bal > 0) { var p = Math.min(x.m, x.bal); x.bal -= p; if (rollover) pool -= p; } });
+      order.forEach(function (x) {
+        if (x.bal > 0 && pool > 0) { var p = Math.min(pool, x.bal); x.bal -= p; pool -= p; }
+        if (x.bal <= 0.005 && x.done === null) { x.done = months; x.bal = 0; }
+      });
+    }
+    return { months: months, interest: interest, finished: !order.some(function (x) { return x.bal > 0.005; }), order: order };
+  }
+  function monthLabel(n) {
+    var base = S.month ? new Date(S.month + '-01T12:00:00') : new Date();
+    base.setMonth(base.getMonth() + n - 1);
+    return base.toLocaleString('en-CA', { month: 'short', year: 'numeric' });
+  }
+
+  /* ---------- Period panels ---------- */
+  function buildPeriods() {
+    var host = $('periods'); host.textContent = '';
+    [0, 1].forEach(function (k) {
+      var p = el('div', { class: 'period', id: 'period' + k, role: 'tabpanel', 'aria-labelledby': 'tab' + k });
+      p.innerHTML =
+        '<div class="summary" id="psum' + k + '" data-sec="income"></div>' +
+        '<section class="block" data-sec="income"><div class="block-head"><h2>Take-home</h2><span class="total num" id="incTotal' + k + '"></span></div>' +
+        '<p class="hint"><b>Enter:</b> a label and the amount deposited for <b>' + NAMES[k] + '</b>, after tax.</p>' +
+        '<div class="tablebox"><table><thead><tr><th>Source</th><th class="r">Take-home</th><th></th></tr></thead><tbody id="incBody' + k + '"></tbody></table></div>' +
+        '<div class="row"><button id="addInc' + k + '">+ Add income</button></div></section>' +
+        '<section class="block" data-sec="bills"><div class="block-head"><h2>Fixed bills</h2><span class="total num" id="fixTotal' + k + '"></span></div>' +
+        '<p class="hint"><b>Enter:</b> each bill you pay from this pay and its <b>amount</b>. Tick <b>Paid</b> once it is paid and it counts as spent in the pie chart.</p>' +
+        '<div class="tablebox"><table><thead><tr><th class="c" title="Tick when this bill is paid; it then counts as spent">Paid</th><th>Bill</th><th class="r">Amount</th><th></th></tr></thead><tbody id="fixBody' + k + '"></tbody></table></div>' +
+        '<div class="row"><button id="addFix' + k + '">+ Add bill</button></div></section>' +
+        '<section class="block" data-sec="expenses"><div class="block-head"><h2>Expenses</h2><span class="total num" id="varTotal' + k + '"></span></div>' +
+        '<p class="hint"><b>Enter:</b> tap Add expense, pick a <b>category</b> from the list (or choose Other to type your own), set a <b>budget</b> for this half of the month, and keep <b>actual</b> updated as you spend.</p>' +
+        '<div class="tablebox"><table style="min-width:640px"><thead><tr><th>Category</th><th class="r">Budget</th><th class="r">Actual</th><th class="r">Left</th><th>Used</th><th></th></tr></thead><tbody id="variBody' + k + '"></tbody></table></div>' +
+        '<div class="row"><button id="addVar' + k + '">+ Add expense</button></div></section>' +
+        '<section class="block" data-sec="income"><div class="block-head"><h2>Goals and debts from this pay</h2><span class="total num" id="allocTotal' + k + '"></span></div>' +
+        '<p class="hint">Filled in from the Goals and Debts sections below, based on each row\'s "Paid from" choice.</p>' +
+        '<div class="tablebox"><table style="min-width:420px"><tbody id="allocBody' + k + '"></tbody></table></div></section>';
+      host.appendChild(p);
+      $('addInc' + k).onclick = function () {
+        openAdd({ title: 'Add income · ' + NAMES[k], fields: [{ key: 'n', label: 'Source', type: 'text', ph: 'Salary' }, { key: 'e', label: 'Take-home amount', type: 'number', ph: '0.00' }],
+          onAdd: function (v) { S.periods[k].income.push({ n: v.n, e: v.e }); renderIncome(k); } }, this);
+      };
+      $('addFix' + k).onclick = function () {
+        openAdd({ title: 'Add bill · ' + NAMES[k], fields: [{ key: 'n', label: 'Bill name', type: 'text', ph: 'Rent' }, { key: 'b', label: 'Amount', type: 'number', ph: '0.00' }, { key: 'paid', label: 'Already paid', type: 'check' }],
+          onAdd: function (v) { S.periods[k].fix.push({ n: v.n, b: v.b, paid: v.paid }); renderSimple(k, 'fix'); } }, this);
+      };
+      $('addVar' + k).onclick = function () {
+        openAdd({ title: 'Add expense · ' + NAMES[k], fields: [{ key: 'n', label: 'Category', type: 'cat' }, { key: 'b', label: 'Budget for this half of the month', type: 'number', ph: '0.00' }, { key: 'a', label: 'Spent so far (optional)', type: 'number', ph: '0.00' }],
+          onAdd: function (v) { S.periods[k].vari.push({ n: v.n, b: v.b, a: v.a }); renderSimple(k, 'vari'); } }, this);
+      };
+    });
+  }
+  function renderIncome(k) {
+    var tb = $('incBody' + k); tb.textContent = '';
+    var list = S.periods[k].income;
+    list.forEach(function (_, i) {
+      var tr = el('tr');
+      tr.appendChild(inputCell(list, i, 'n', 'text', { ph: 'Source', label: 'Income source' }));
+      tr.appendChild(inputCell(list, i, 'e', 'number', { label: 'Take-home' }));
+      tr.appendChild(delCell(list, i, function () { renderIncome(k); }));
+      tb.appendChild(tr);
+    });
+  }
+  function renderSimple(k, key) {
+    var tb = $(key + 'Body' + k); tb.textContent = '';
+    var list = S.periods[k][key], withBar = key === 'vari';
+    list.forEach(function (_, i) {
+      var tr = el('tr');
+      if (!withBar) {
+        var cb = el('input', { type: 'checkbox', 'aria-label': 'Paid' }); cb.checked = !!list[i].paid;
+        cb.addEventListener('change', function () { list[i].paid = cb.checked; save(); recalc(); });
+        tr.appendChild(el('td', { class: 'c paidcell' }, [cb]));
+      }
+      tr.appendChild(inputCell(list, i, 'n', 'text', { ph: withBar ? 'Category' : 'Bill', label: 'Name' }));
+      tr.appendChild(inputCell(list, i, 'b', 'number', { label: withBar ? 'Budget' : 'Amount' }));
+      if (withBar) {
+        tr.appendChild(inputCell(list, i, 'a', 'number', { label: 'Actual' }));
+        tr.appendChild(calcCell('left'));
+      }
+      if (withBar) tr.appendChild(el('td', {}, [el('div', { class: 'bar' }, [el('i')])]));
+      tr.appendChild(delCell(list, i, function () { renderSimple(k, key); }));
+      tb.appendChild(tr);
+    });
+  }
+  function renderGoals() {
+    var tb = $('goalBody'); tb.textContent = '';
+    S.goals.forEach(function (_, i) {
+      var tr = el('tr');
+      tr.appendChild(inputCell(S.goals, i, 'n', 'text', { ph: 'Goal', label: 'Goal name' }));
+      tr.appendChild(inputCell(S.goals, i, 't', 'number', { label: 'Target' }));
+      tr.appendChild(inputCell(S.goals, i, 's', 'number', { label: 'Saved so far' }));
+      tr.appendChild(inputCell(S.goals, i, 'm', 'number', { label: 'This month' }));
+      tr.appendChild(payCell(S.goals, i));
+      tr.appendChild(el('td', {}, [el('div', { class: 'bar' }, [el('i')])]));
+      tr.appendChild(calcCell('goalLeft'));
+      tr.appendChild(delCell(S.goals, i, renderGoals));
+      tb.appendChild(tr);
+    });
+  }
+  function renderDebts() {
+    var tb = $('debtBody'); tb.textContent = '';
+    var list = S.debts;
+    list.sort(function (a, b) { return num(b.r) - num(a.r) || num(a.b) - num(b.b); });
+    list.forEach(function (_, i) {
+      var tr = el('tr', i === 0 && num(list[0].b) > 0 ? { class: 'target' } : {});
+      tr.appendChild(el('td', {}, [el('span', { class: 'pill', text: i === 0 ? 'Target' : '#' + (i + 1) })]));
+      tr.appendChild(inputCell(list, i, 'n', 'text', { ph: 'Debt', label: 'Debt name' }));
+      tr.appendChild(inputCell(list, i, 'b', 'number', { label: 'Balance', resort: true }));
+      tr.appendChild(inputCell(list, i, 'r', 'number', { label: 'APR percent', resort: true }));
+      tr.appendChild(inputCell(list, i, 'm', 'number', { label: 'Minimum' }));
+      tr.appendChild(payCell(list, i));
+      tr.appendChild(calcCell('pay'));
+      tr.appendChild(calcCell('off'));
+      tr.appendChild(delCell(list, i, renderDebts));
+      tb.appendChild(tr);
+    });
+    $('extra').value = S.extra || '';
+    $('extraFrom').value = String(S.extraFrom || 0);
+  }
+
+  /* ---------- Totals ---------- */
+  function tile(host, l, v, cls) {
+    host.appendChild(el('div', {}, [el('span', { class: 'l', text: l }), el('span', { class: 'v ' + (cls || ''), text: v })]));
+  }
+  function recalc() {
+    var extra = num(S.extra), extraFrom = S.extraFrom || 0;
+
+    // goals
+    var gRows = $('goalBody').children;
+    var goalPer = [0, 0];
+    S.goals.forEach(function (g, i) {
+      var t = num(g.t), s = num(g.s), m = num(g.m), rem = Math.max(0, t - s);
+      gRows[i].querySelector('.bar > i').style.width = (t > 0 ? Math.min(100, s / t * 100) : 0) + '%';
+      gRows[i].querySelector('.goalLeft').textContent = rem <= 0 && t > 0 ? 'Done' : (m > 0 ? Math.ceil(rem / m) : '—');
+      goalPer[g.p || 0] += goalEff(g);
+    });
+    var goalMonth = goalPer[0] + goalPer[1];
+    $('goalTotal').textContent = 'Saving ' + money(goalMonth) + ' this month';
+
+    // debts
+    var plan = simulate(S.debts, extra, true), base = simulate(S.debts, 0, false);
+    var dRows = $('debtBody').children;
+    var openIdx = S.debts.findIndex(function (d) { return num(d.b) > 0; });
+    var debtPer = [0, 0], payMonth = 0;
+    S.debts.forEach(function (d, i) {
+      var bal = num(d.b), minPart = Math.min(bal, num(d.m));
+      var extraPart = i === openIdx ? Math.min(Math.max(0, bal - minPart), extra) : 0;
+      debtPer[d.p || 0] += minPart; debtPer[extraFrom] += extraPart;
+      payMonth += minPart + extraPart;
+      dRows[i].querySelector('.pay').textContent = money(minPart + extraPart);
+      var f = plan.order.filter(function (o) { return o.id === d.id; })[0];
+      dRows[i].querySelector('.off').textContent = bal <= 0 ? 'Paid' : (f && f.done ? monthLabel(f.done) : '—');
+    });
+    $('debtTotal').textContent = 'Owing ' + money(sum(S.debts, 'b')) + ' · Minimums ' + money(sum(S.debts, 'm'));
+
+    var av = $('avalanche'); av.textContent = '';
+    function card(title, big, small) { av.appendChild(el('div', { class: 'card' }, [el('h3', { text: title }), el('div', { class: 'big', text: big }), el('div', { class: 'small', text: small })])); }
+    if (openIdx >= 0) {
+      var tgt = S.debts[openIdx];
+      card('Put extra money here', tgt.n || 'Unnamed debt', num(tgt.r) + '% APR, highest rate');
+      card('Debt-free', plan.finished ? monthLabel(plan.months) : 'Not within 100 years', plan.finished ? plan.months + ' months with ' + money(extra) + ' extra' : 'Minimums may not cover interest');
+      card('Interest to pay', money(plan.interest), base.finished ? 'Minimums only: ' + money(base.interest) : 'Minimums only never pays it off');
+      if (base.finished && extra > 0) card('Saved by the extra payment', money(base.interest - plan.interest), (base.months - plan.months) + ' months sooner');
+    } else av.appendChild(el('p', { class: 'note', text: 'Add a debt with a balance to see the payoff plan.' }));
+
+    ALLOC = { goal: goalPer, debt: debtPer };
+    // per-period
+    var tot = { inc: 0, planned: 0, spent: 0 };
+    [0, 1].forEach(function (k) {
+      var P = S.periods[k];
+      ['fix', 'vari'].forEach(function (key) {
+        var rows = $(key + 'Body' + k).children;
+        P[key].forEach(function (o, i) {
+          if (key === 'fix') { rows[i].classList.toggle('paid', !!o.paid); return; }
+          var left = num(o.b) - num(o.a), c = rows[i].querySelector('.left');
+          c.textContent = money(left); c.classList.toggle('neg', left < 0); c.classList.toggle('pos', left > 0 && num(o.a) > 0);
+          if (key === 'vari') {
+            var pct = num(o.b) > 0 ? num(o.a) / num(o.b) * 100 : (num(o.a) > 0 ? 100 : 0), bar = rows[i].querySelector('.bar');
+            bar.classList.toggle('over', pct > 100); bar.firstChild.style.width = Math.min(100, pct) + '%';
+          }
+        });
+      });
+      var inc = sum(P.income, 'e'), fixB = sum(P.fix, 'b'), varB = sum(P.vari, 'b'), spent = paidSum(P.fix) + sum(P.vari, 'a');
+      var alloc = goalPer[k] + debtPer[k], planned = fixB + varB + alloc, left = inc - planned;
+      $('incTotal' + k).textContent = 'Take-home ' + money(inc);
+      $('fixTotal' + k).textContent = 'Total ' + money(fixB) + ' · Paid ' + money(paidSum(P.fix));
+      $('varTotal' + k).textContent = 'Budget ' + money(varB) + ' · Spent ' + money(sum(P.vari, 'a'));
+      $('allocTotal' + k).textContent = money(alloc) + ' set aside';
+
+      var ab = $('allocBody' + k); ab.textContent = '';
+      function line(label, kind, amt) {
+        ab.appendChild(el('tr', {}, [el('td', { text: label }), el('td', {}, [el('span', { class: 'pill', text: kind })]), el('td', { class: 'calc', text: money(amt) })]));
+      }
+      S.goals.forEach(function (g) { if ((g.p || 0) === k && goalEff(g) > 0) line(g.n || 'Unnamed goal', 'Goal', goalEff(g)); });
+      S.debts.forEach(function (d, i) {
+        var bal = num(d.b), mp = Math.min(bal, num(d.m));
+        if ((d.p || 0) === k && mp > 0) line(d.n || 'Unnamed debt', 'Debt minimum', mp);
+        if (i === openIdx && extraFrom === k && extra > 0 && bal > mp) line((d.n || 'Unnamed debt') + ' (extra)', 'Debt extra', Math.min(bal - mp, extra));
+      });
+      if (!ab.children.length) ab.appendChild(el('tr', {}, [el('td', { class: 'empty', text: 'Nothing assigned to this pay yet. Choose "Paid from" on a goal or debt below.' })]));
+
+      var ps = $('psum' + k); ps.textContent = '';
+      tile(ps, 'Take-home', money(inc)); tile(ps, 'Bills + expenses', money(fixB + varB));
+      tile(ps, 'Goals + debts', money(alloc)); tile(ps, 'Spent so far', money(spent));
+      tile(ps, 'Left after this pay', money(left), left < 0 ? 'neg' : 'pos');
+      var ts = $('tabS' + k); ts.textContent = money(left) + ' left'; ts.className = 's ' + (left < 0 ? 'neg' : '');
+      tot.inc += inc; tot.planned += planned; tot.spent += spent;
+    });
+
+    var sm = $('summary'); sm.textContent = '';
+    tile(sm, 'Take-home income', money(tot.inc)); tile(sm, 'Planned out', money(tot.planned));
+    var lo = tot.inc - tot.planned; tile(sm, 'Unassigned', money(lo), lo < 0 ? 'neg' : 'pos');
+    tile(sm, 'Spent so far', money(tot.spent)); tile(sm, 'Debt paydown', money(payMonth)); tile(sm, 'Saving', money(goalMonth));
+    renderFlow(tot);
+    $('exampleNote').hidden = !S.example;
+    renderGoalStrip();
+    syncPlannerOptions(); renderPlannerAll();
+    $('clear').textContent = S.example ? 'Clear examples' : 'Clear all data';
+    renderChart();
+  }
+
+  /* ---------- Add dialog ---------- */
+  var lastOpener = null;
+  function closeAdd() {
+    $('overlay').hidden = true;
+    if (lastOpener && lastOpener.focus) lastOpener.focus();
+  }
+  var EXPENSE_CATS = ['Groceries', 'Eating out', 'Coffee and snacks', 'Fuel', 'Transit and parking', 'Car maintenance', 'Entertainment', 'Subscriptions', 'Clothing', 'Health and pharmacy', 'Personal care', 'Household supplies', 'Home and garden', 'Pets', 'Kids', 'Gifts', 'Travel', 'Education', 'Fitness', 'Donations', 'Fees and misc.'];
+  // a dropdown of common categories plus an Other choice that reveals a text box; behaves like one input with a .value
+  function makeCatPicker(id) {
+    var sel = el('select', { id: id }), txt = el('input', { id: id + 'Txt', type: 'text', placeholder: 'Type your own category', 'aria-label': 'Your own category', autocomplete: 'off' });
+    txt.hidden = true;
+    sel.appendChild(el('option', { value: '', text: 'Choose a category…' }));
+    sel.appendChild(el('option', { value: '__other', text: 'Other (type your own)…' }));
+    var seen = {}, mine = [];
+    EXPENSE_CATS.forEach(function (c) { seen[c.toLowerCase()] = 1; });
+    S.periods.forEach(function (P) { P.vari.forEach(function (o) { var n = (o.n || '').trim(), k = n.toLowerCase(); if (n && !seen[k]) { seen[k] = 1; mine.push(n); } }); });
+    if (mine.length) { var g1 = el('optgroup', { label: 'Your categories' }); mine.sort().forEach(function (n) { g1.appendChild(el('option', { value: n, text: n })); }); sel.appendChild(g1); }
+    var g2 = el('optgroup', { label: 'Common' });
+    EXPENSE_CATS.forEach(function (c) { g2.appendChild(el('option', { value: c, text: c })); });
+    sel.appendChild(g2);
+    sel.addEventListener('change', function () { txt.hidden = sel.value !== '__other'; if (!txt.hidden) txt.focus(); });
+    return {
+      sel: sel, txt: txt,
+      get value() { return sel.value === '__other' ? txt.value : sel.value; },
+      set value(v) { sel.value = ''; txt.value = ''; txt.hidden = true; },
+      focus: function () { sel.focus(); }
+    };
+  }
+  function openAdd(spec, opener) {
+    var form = $('dlgForm'), inputs = {};
+    lastOpener = opener || document.activeElement;
+    $('dlgTitle').textContent = spec.title;
+    $('dlgErr').textContent = ''; $('dlgOk').textContent = '';
+    form.textContent = '';
+    spec.fields.forEach(function (f) {
+      var id = 'dlg_' + f.key, wrap = el('div', { class: 'dfield' }), inp;
+      wrap.appendChild(el('label', { for: id, text: f.label }));
+      if (f.type === 'select') {
+        inp = el('select', { id: id });
+        NAMES.forEach(function (nm, k) { inp.appendChild(el('option', { value: k, text: nm })); });
+        inp.value = '0';
+      } else if (f.type === 'cat') {
+        inp = makeCatPicker(id); inputs[f.key] = inp;
+        wrap.appendChild(inp.sel); wrap.appendChild(inp.txt); form.appendChild(wrap);
+        return;
+      } else if (f.type === 'check') {
+        inp = el('input', { id: id, type: 'checkbox' }); wrap.className = 'dfield dcheck';
+      } else {
+        inp = el('input', { id: id, type: f.type, placeholder: f.ph || '' });
+        if (f.type === 'number') { inp.min = 0; inp.step = '0.01'; inp.setAttribute('inputmode', 'decimal'); inp.addEventListener('focus', function () { inp.select(); }); }
+        else inp.setAttribute('autocomplete', 'off');
+      }
+      inputs[f.key] = inp; wrap.appendChild(inp); form.appendChild(wrap);
+    });
+    var first = inputs[spec.fields[0].key];
+    function commit(again) {
+      var v = {};
+      spec.fields.forEach(function (f) {
+        var x = inputs[f.key].value;
+        v[f.key] = f.type === 'check' ? inputs[f.key].checked : f.type === 'number' ? num(x) : f.type === 'select' ? parseInt(x, 10) : x.trim();
+      });
+      if ((spec.fields[0].type === 'text' || spec.fields[0].type === 'cat') && !v[spec.fields[0].key]) {
+        $('dlgOk').textContent = ''; $('dlgErr').textContent = spec.fields[0].type === 'cat' ? 'Choose a category, or pick Other and type your own.' : 'Enter a name first.'; first.focus(); return;
+      }
+      spec.onAdd(v); save(); recalc();
+      if (again) {
+        spec.fields.forEach(function (f) { if (f.type === 'check') inputs[f.key].checked = false; else if (f.type !== 'select') inputs[f.key].value = ''; });
+        $('dlgErr').textContent = ''; $('dlgOk').textContent = 'Added ' + v[spec.fields[0].key] + '. Add another or press Cancel when done.';
+        first.focus();
+      } else closeAdd();
+    }
+    form.onsubmit = function (e) { e.preventDefault(); commit(false); };
+    var actions = el('div', { class: 'dactions' });
+    var cancel = el('button', { type: 'button', text: 'Cancel' }); cancel.onclick = closeAdd;
+    var more = el('button', { type: 'button', text: 'Add and another' }); more.onclick = function () { commit(true); };
+    var ok = el('button', { type: 'submit', class: 'primary', text: 'Add' });
+    actions.appendChild(cancel); actions.appendChild(more); actions.appendChild(ok); form.appendChild(actions);
+    $('overlay').hidden = false;
+    first.focus();
+  }
+
+  function openConfirm(title, msg, label, onYes, opener, cls) {
+    var form = $('dlgForm');
+    lastOpener = opener || document.activeElement;
+    $('dlgTitle').textContent = title; $('dlgErr').textContent = ''; $('dlgOk').textContent = '';
+    form.textContent = '';
+    form.onsubmit = function (e) { e.preventDefault(); closeAdd(); onYes(); };
+    form.appendChild(el('p', { text: msg }));
+    var cancel = el('button', { type: 'button', text: 'Cancel' }); cancel.onclick = closeAdd;
+    var yes = el('button', { type: 'submit', class: cls || 'danger', text: label });
+    form.appendChild(el('div', { class: 'dactions' }, [cancel, yes]));
+    $('overlay').hidden = false;
+    cancel.focus();
+  }
+
+  /* ---------- Goal planner ---------- */
+  var plSig = null;
+  function monthsToReach(T, S0, c, r) {
+    if (T <= S0) return 0;
+    if (c <= 0) return null;
+    if (r <= 0) return Math.ceil((T - S0) / c - 1e-9);
+    var a = c / r;
+    return Math.ceil(Math.log((T + a) / (S0 + a)) / Math.log(1 + r) - 1e-9);
+  }
+  function neededPerMonth(T, S0, n, r) {
+    if (T <= S0) return 0;
+    if (r <= 0) return (T - S0) / n;
+    var gr = Math.pow(1 + r, n);
+    return Math.max(0, (T - S0 * gr) * r / (gr - 1));
+  }
+  function fmtMonths(n) {
+    var s = n === 1 ? '1 month' : n + ' months';
+    return n >= 12 ? s + ' (' + (n / 12).toFixed(1).replace('.0', '') + ' years)' : s;
+  }
+  function setAns(node, big, small) {
+    node.textContent = '';
+    if (big) node.appendChild(el('span', { class: 'pbig', text: big }));
+    if (small) node.appendChild(el('span', { class: 'note', text: small }));
+  }
+  function renderPlannerOne() {
+    var T = num($('plT').value), S0 = num($('plS').value), r = num($('plRate').value) / 100 / 12;
+    var c = num($('plC').value), n = Math.round(num($('plN').value));
+    if (!(T > 0)) { setAns($('plA'), '', 'Enter a target amount first.'); setAns($('plB'), ''); return; }
+    if (S0 >= T) { setAns($('plA'), 'Already there', 'Saved so far is at or above the target.'); setAns($('plB'), ''); return; }
+    if (!(c > 0)) setAns($('plA'), '', 'Enter a monthly amount to see how long it takes.');
+    else {
+      var m = monthsToReach(T, S0, c, r);
+      if (m === null || m > 1200) setAns($('plA'), 'More than 100 years', 'Save more each month to get there.');
+      else setAns($('plA'), fmtMonths(m), 'Done by ' + monthLabel(m) + ' with ' + money(c) + ' a month' + (r > 0 ? ', counting interest.' : '.'));
+    }
+    if (!(n > 0)) setAns($('plB'), '', 'Enter a number of months to see what to save.');
+    else setAns($('plB'), money(neededPerMonth(T, S0, n, r)) + ' per month', 'To reach ' + money(T) + ' by ' + monthLabel(n) + (r > 0 ? ', counting interest.' : '.'));
+  }
+  function renderPlannerAll() {
+    var open = S.goals.filter(function (g) { return num(g.t) > num(g.s) && num(g.t) > 0; })
+      .map(function (g) { return { n: cleanName(g.n).replace(/^Unnamed$/, 'Unnamed goal'), rem: num(g.t) - num(g.s) }; });
+    var A = $('plAllA'), B = $('plAllB');
+    if (!open.length) { setAns(A, '', 'Add goals with a target to plan them together.'); setAns(B, ''); return; }
+    var totalRem = open.reduce(function (t, o) { return t + o.rem; }, 0);
+    function rows(node, fn) { open.forEach(function (o) { node.appendChild(el('div', { class: 'prow' }, [el('span', { text: o.n }), el('span', { text: fn(o) })])); }); }
+    var X = num($('plX').value);
+    if (!(X > 0)) setAns(A, '', 'Enter a monthly total. Left to save across all goals: ' + money(totalRem) + '.');
+    else {
+      var mo = Math.ceil(totalRem / X - 1e-9);
+      setAns(A, 'All goals met in ' + fmtMonths(mo), 'Done by ' + monthLabel(mo) + '. Suggested split per month:');
+      rows(A, function (o) { return money(X * o.rem / totalRem); });
+    }
+    var Y = Math.round(num($('plY').value));
+    if (!(Y > 0)) setAns(B, '', 'Enter a number of months to see the total you would need.');
+    else {
+      setAns(B, money(totalRem / Y) + ' per month in total', 'To finish everything by ' + monthLabel(Y) + '. Split per month:');
+      rows(B, function (o) { return money(o.rem / Y); });
+    }
+  }
+  function syncPlannerOptions() {
+    var gs = [];
+    S.goals.forEach(function (g, i) { if (num(g.t) > 0) gs.push({ i: i, g: g }); });
+    var sig = gs.map(function (x) { return x.i + ':' + cleanName(x.g.n); }).join('|');
+    if (sig === plSig) return;
+    plSig = sig;
+    var sel = $('plGoal'), cur = sel.value;
+    sel.textContent = '';
+    sel.appendChild(el('option', { value: '', text: 'Custom amounts' }));
+    gs.forEach(function (x) { sel.appendChild(el('option', { value: x.i, text: cleanName(x.g.n).replace(/^Unnamed$/, 'Unnamed goal') })); });
+    sel.value = cur; if (sel.value !== cur) sel.value = '';
+  }
+
+  /* ---------- Backup and restore ---------- */
+  function openBackup(opener) {
+    var form = $('dlgForm');
+    lastOpener = opener || document.activeElement;
+    $('dlgTitle').textContent = 'Backup and restore';
+    $('dlgErr').textContent = ''; $('dlgOk').textContent = '';
+    form.textContent = ''; form.onsubmit = function (e) { e.preventDefault(); };
+    form.appendChild(el('p', { class: 'note', text: 'Download or copy a backup of everything in this tracker. To restore, choose a backup file or paste its text into the box, then press Restore.' }));
+    var ta = el('textarea', { id: 'bkText', rows: '6', spellcheck: 'false', 'aria-label': 'Backup text' });
+    ta.value = JSON.stringify({ app: 'budget-tracker', saved: new Date().toISOString(), data: S });
+    form.appendChild(ta);
+    function say(ok, msg) { $('dlgErr').textContent = ok ? '' : msg; $('dlgOk').textContent = ok ? msg : ''; }
+    var dl = el('button', { type: 'button', text: 'Download backup' });
+    dl.onclick = function () {
+      try {
+        var blob = new Blob([ta.value], { type: 'application/json' }), a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'budget-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        say(true, 'Backup started. If no file appeared, use Copy backup and paste it into a text file.');
+      } catch (e) { say(false, 'Download is not available here. Use Copy backup instead.'); }
+    };
+    var cp = el('button', { type: 'button', text: 'Copy backup' });
+    cp.onclick = function () {
+      function fallback() { ta.focus(); ta.select(); say(false, 'Could not copy automatically. The text is selected, so copy it yourself.'); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(function () { say(true, 'Copied. Paste it into a note or file to keep it.'); }, fallback); else fallback();
+    };
+    form.appendChild(el('div', { class: 'dactions', style: 'justify-content:flex-start' }, [dl, cp]));
+    var file = el('input', { type: 'file', id: 'bkFile', accept: '.json,application/json', 'aria-label': 'Choose a backup file' });
+    file.onchange = function () {
+      var f = file.files && file.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () { ta.value = String(rd.result); say(true, 'File loaded. Press Restore to use it.'); };
+      rd.onerror = function () { say(false, 'Could not read that file.'); };
+      rd.readAsText(f);
+    };
+    form.appendChild(el('div', { class: 'dfield' }, [el('label', { for: 'bkFile', text: 'Restore from a backup file' }), file]));
+    var close = el('button', { type: 'button', text: 'Close' }); close.onclick = closeAdd;
+    var rs = el('button', { type: 'button', class: 'danger', text: 'Restore' });
+    rs.onclick = function () {
+      var obj, d;
+      try { obj = JSON.parse(ta.value); } catch (e) { say(false, 'That is not a valid backup.'); return; }
+      d = obj && obj.data ? obj.data : obj;
+      if (!d || !Array.isArray(d.periods) || d.periods.length !== 2 || !Array.isArray(d.goals) || !Array.isArray(d.debts)) { say(false, 'That does not look like a backup from this tracker.'); return; }
+      openConfirm('Replace your data?', 'This replaces everything now in the tracker with the backup. Make a backup of what is here first if you want to keep it.', 'Replace my data', function () {
+        S = d; S.reached = S.reached || []; save(); renderAll();
+      }, opener, 'danger');
+    };
+    form.appendChild(el('div', { class: 'dactions' }, [close, rs]));
+    $('overlay').hidden = false;
+    dl.focus();
+  }
+
+  /* ---------- Start next month ---------- */
+  function monthAdd(str, d) {
+    var p = (str || monthStr(new Date())).split('-');
+    return monthStr(new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1 + d, 1));
+  }
+  function monthName(str) { return new Date(str + '-01T12:00:00').toLocaleString('en-CA', { month: 'long', year: 'numeric' }); }
+  function snapshot() {
+    var bills = [], exp = [], inc = 0;
+    S.periods.forEach(function (P, k) {
+      inc += sum(P.income, 'e');
+      P.fix.forEach(function (o) { bills.push({ n: o.n, v: num(o.b), p: k }); });
+      P.vari.forEach(function (o) { exp.push({ n: o.n, v: num(o.a), b: num(o.b), p: k }); });
+    });
+    return { month: S.month, income: inc, bills: bills, exp: exp, saved: ALLOC.goal[0] + ALLOC.goal[1], debt: ALLOC.debt[0] + ALLOC.debt[1], debtBal: sum(S.debts, 'b') };
+  }
+  function startNextMonth() {
+    S.history = (S.history || []).filter(function (h) { return h.month !== S.month; });
+    S.history.push(snapshot());
+    S.history.sort(function (a, b) { return a.month < b.month ? -1 : 1; });
+    S.reached = S.reached || [];
+    S.goals = S.goals.filter(function (g) {
+      g.s = num(g.s) + goalEff(g);
+      if (num(g.t) > 0 && num(g.s) >= num(g.t) - 0.005) { S.reached.push({ n: g.n, t: num(g.t), month: S.month }); return false; }
+      return true;
+    });
+    S.periods.forEach(function (P) {
+      P.fix.forEach(function (o) { o.paid = false; });
+      P.vari.forEach(function (o) { o.a = 0; });
+    });
+    S.month = monthAdd(S.month, 1);
+    save(); renderAll();
+  }
+
+  /* ---------- Goal progress strip ---------- */
+  function renderGoalStrip() {
+    var grid = $('goalGrid'); grid.textContent = '';
+    var gs = S.goals.filter(function (g) { return num(g.t) > 0; });
+    var rc = S.reached || [];
+    $('reachedNote').textContent = rc.length ? 'Reached: ' + rc.map(function (r) { return cleanName(r.n); }).join(', ') : '';
+    $('goalStrip').hidden = !gs.length && !rc.length;
+    if (!gs.length) return;
+    var anyPlan = false;
+    gs.forEach(function (g) {
+      var t = num(g.t), s = Math.min(num(g.s), t), m = Math.min(num(g.m), t - s);
+      if (m > 0) anyPlan = true;
+      var pct = Math.round(s / t * 100);
+      var sBar = el('i'), nBar = el('i', { class: 'n' });
+      sBar.style.width = (s / t * 100) + '%'; nBar.style.width = (m / t * 100) + '%';
+      var bar = el('div', { class: 'gbar', role: 'img', 'aria-label': (g.n || 'Goal') + ' ' + pct + ' percent saved' }, [sBar, nBar]);
+      grid.appendChild(el('div', { class: 'gcard' }, [
+        el('div', { class: 'gh' }, [el('span', { class: 'gn', text: cleanName(g.n).replace(/^Unnamed$/, 'Unnamed goal') }), el('span', { class: 'gp', text: pct + '%' })]),
+        bar,
+        el('div', { class: 'gv', text: money(s) + ' of ' + money(t) + (m > 0 ? ' · +' + money(m) + ' this month' : '') })
+      ]));
+    });
+    $('goalStripNote').textContent = anyPlan ? 'Lighter bar is this month\'s planned saving' : '';
+  }
+
+  /* ---------- Spending chart ---------- */
+  var CH = { mode: 'actual', scope: 'all' }, ALLOC = { goal: [0, 0], debt: [0, 0] };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function cleanName(n) { n = (n || '').replace(/\s*\(example\)\s*/ig, '').trim(); return n || 'Unnamed'; }
+  function collect(mode, scope) {
+    var ks = scope === 'all' ? [0, 1] : [parseInt(scope, 10)], m = {};
+    function add(name, amt) {
+      if (!(amt > 0)) return;
+      var key = name.toLowerCase();
+      if (!m[key]) m[key] = { name: name, amt: 0 };
+      m[key].amt += amt;
+    }
+    ks.forEach(function (k) {
+      var P = S.periods[k];
+      ['fix', 'vari'].forEach(function (key) {
+        P[key].forEach(function (o) {
+          var amt = mode !== 'actual' ? num(o.b) : (key === 'fix' ? (o.paid ? num(o.b) : 0) : num(o.a));
+          add(cleanName(o.n), amt);
+        });
+      });
+      if (mode === 'budget') { add('Savings goals', ALLOC.goal[k]); add('Debt payments', ALLOC.debt[k]); }
+    });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.amt - a.amt; });
+  }
+  function pctText(v, total) { var p = v / total * 100; return p < 1 ? '<1%' : Math.round(p) + '%'; }
+  function renderChart() {
+    var svg = $('donut'), list = $('chartList');
+    document.querySelectorAll('#chartBlock [data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === CH.mode ? 'true' : 'false'); });
+    document.querySelectorAll('#chartBlock [data-scope]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-scope') === CH.scope ? 'true' : 'false'); });
+    // colour follows the item: slots come from the whole-month budget ranking, so toggling never repaints a slice
+    var slot = {}, nSlot = 0;
+    collect('budget', 'all').forEach(function (d) { slot[d.name.toLowerCase()] = nSlot++; });
+    var view = collect(CH.mode, CH.scope);
+    view.forEach(function (d) { if (slot[d.name.toLowerCase()] === undefined) slot[d.name.toLowerCase()] = nSlot++; });
+    var MAXS = 12, slices = [], other = 0, nOther = 0;
+    view.forEach(function (d, i) {
+      if (view.length > MAXS && i >= MAXS - 1) { other += d.amt; nOther++; return; }
+      slices.push({ name: d.name, amt: d.amt, color: 'var(--s' + (slot[d.name.toLowerCase()] % 8 + 1) + ')' });
+    });
+    if (other > 0) slices.push({ name: 'Smaller items (' + nOther + ')', amt: other, color: 'var(--s-other)' });
+    var total = slices.reduce(function (t, s) { return t + s.amt; }, 0);
+    svg.textContent = ''; list.textContent = '';
+    $('chartTotal').textContent = (CH.mode === 'actual' ? 'Spent ' : 'Budgeted ') + money(total);
+    $('chartNote').textContent = CH.mode === 'budget' ? 'Budgeted includes goal contributions and debt payments. Spent so far covers bills and expenses only.' : 'Spent so far counts bills you have ticked as paid, plus the Actual amounts in expenses.';
+    if (total <= 0) {
+      svg.style.display = 'none';
+      list.appendChild(el('p', { class: 'chart-empty', text: CH.mode === 'actual' ? 'Nothing spent yet. Enter Actual amounts on a pay tab, or switch to Budgeted.' : 'Nothing budgeted yet. Add bills and expenses on a pay tab.' }));
+      return;
+    }
+    svg.style.display = '';
+    var R = 74, C = 2 * Math.PI * R;
+    var g = document.createElementNS(SVGNS, 'g'); g.setAttribute('transform', 'rotate(-90 100 100)'); svg.appendChild(g);
+    var tLabel = document.createElementNS(SVGNS, 'text'), tValue = document.createElementNS(SVGNS, 'text'), tSub = document.createElementNS(SVGNS, 'text');
+    tLabel.setAttribute('x', 100); tLabel.setAttribute('y', 88); tLabel.setAttribute('font-size', 11); tLabel.style.fill = 'var(--muted)';
+    tValue.setAttribute('x', 100); tValue.setAttribute('y', 108); tValue.setAttribute('font-size', 17); tValue.setAttribute('font-family', 'IBM Plex Mono, ui-monospace, monospace');
+    tSub.setAttribute('x', 100); tSub.setAttribute('y', 124); tSub.setAttribute('font-size', 11); tSub.style.fill = 'var(--muted)';
+    function center(s) {
+      if (!s) { tLabel.textContent = CH.mode === 'actual' ? 'Spent' : 'Budgeted'; tValue.textContent = money(total); tSub.textContent = ''; return; }
+      tLabel.textContent = s.name.length > 20 ? s.name.slice(0, 19) + '…' : s.name; tValue.textContent = money(s.amt); tSub.textContent = pctText(s.amt, total);
+    }
+    var acc = 0, gap = slices.length > 1 ? 2.5 : 0;
+    slices.forEach(function (s) {
+      var len = s.amt / total * C;
+      var c = document.createElementNS(SVGNS, 'circle');
+      c.setAttribute('class', 'slice'); c.setAttribute('cx', 100); c.setAttribute('cy', 100); c.setAttribute('r', R);
+      c.setAttribute('stroke-width', 32); c.style.stroke = s.color;
+      c.setAttribute('stroke-dasharray', Math.max(len - gap, 0.5) + ' ' + (C - Math.max(len - gap, 0.5)));
+      c.setAttribute('stroke-dashoffset', -acc);
+      c.setAttribute('tabindex', 0); c.setAttribute('aria-label', s.name + ' ' + money(s.amt) + ', ' + pctText(s.amt, total));
+      c.addEventListener('mouseenter', function () { center(s); }); c.addEventListener('focus', function () { center(s); });
+      c.addEventListener('mouseleave', function () { center(null); }); c.addEventListener('blur', function () { center(null); });
+      g.appendChild(c); acc += len;
+      var row = el('div', { class: 'crow' }, [el('span', { class: 'sw' }), el('span', { class: 'nm', text: s.name }), el('span', { class: 'am', text: money(s.amt) }), el('span', { class: 'pc', text: pctText(s.amt, total) })]);
+      row.firstChild.style.background = s.color;
+      row.addEventListener('mouseenter', function () { center(s); }); row.addEventListener('mouseleave', function () { center(null); });
+      list.appendChild(row);
+    });
+    svg.appendChild(tLabel); svg.appendChild(tValue); svg.appendChild(tSub);
+    center(null);
+  }
+
+  /* ---------- Wiring ---------- */
+  function idDebts() { S.debts.forEach(function (d, i) { if (d.id === undefined) d.id = 'd' + Date.now() + '_' + i + Math.random().toString(36).slice(2, 5); }); }
+  function showTab(k) {
+    [0, 1].forEach(function (j) { $('period' + j).hidden = j !== k; $('tab' + j).setAttribute('aria-selected', j === k ? 'true' : 'false'); });
+    try { localStorage.setItem(TABKEY, String(k)); } catch (e) {}
+  }
+  function renderAll() {
+    idDebts(); buildPeriods();
+    [0, 1].forEach(function (k) { renderIncome(k); renderSimple(k, 'fix'); renderSimple(k, 'vari'); });
+    renderGoals(); renderDebts(); recalc();
+    $('month').value = S.month || monthStr(new Date());
+    var t = 0; try { t = parseInt(localStorage.getItem(TABKEY), 10) === 1 ? 1 : 0; } catch (e) {}
+    showTab(t);
+    applyView();
+  }
+  $('tab0').onclick = function () { showTab(0); };
+  $('tab1').onclick = function () { showTab(1); };
+  $('addGoal').onclick = function () {
+    openAdd({ title: 'Add goal', fields: [{ key: 'n', label: 'Goal name', type: 'text', ph: 'Emergency fund' }, { key: 't', label: 'Target amount', type: 'number', ph: '0.00' }, { key: 's', label: 'Saved so far', type: 'number', ph: '0.00' }, { key: 'm', label: 'Adding this month', type: 'number', ph: '0.00' }, { key: 'p', label: 'Paid from', type: 'select' }],
+      onAdd: function (v) { S.goals.push({ n: v.n, t: v.t, s: v.s, m: v.m, p: v.p }); renderGoals(); } }, this);
+  };
+  $('addDebt').onclick = function () {
+    openAdd({ title: 'Add debt', fields: [{ key: 'n', label: 'Debt name', type: 'text', ph: 'Credit card' }, { key: 'b', label: 'Balance owed', type: 'number', ph: '0.00' }, { key: 'r', label: 'APR % (yearly interest rate)', type: 'number', ph: '0.00' }, { key: 'm', label: 'Minimum payment', type: 'number', ph: '0.00' }, { key: 'p', label: 'Minimum paid from', type: 'select' }],
+      onAdd: function (v) { S.debts.push({ n: v.n, b: v.b, r: v.r, m: v.m, p: v.p }); idDebts(); renderDebts(); } }, this);
+  };
+  $('overlay').addEventListener('mousedown', function (e) { if (e.target === this) closeAdd(); });
+  $('overlay').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeAdd(); return; }
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.slice.call($('overlay').querySelectorAll('input, select, button, textarea')).filter(function (x) { return !x.disabled; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  $('extra').addEventListener('input', function () { S.extra = num(this.value); save(); recalc(); });
+  $('extraFrom').addEventListener('change', function () { S.extraFrom = parseInt(this.value, 10); save(); recalc(); });
+  $('month').addEventListener('change', function () { S.month = this.value; save(); recalc(); });
+  $('clear').onclick = function () {
+    openConfirm('Clear everything?', 'This removes every row on both pay tabs, plus all goals, debts and saved history, including anything you added yourself. It cannot be undone.', 'Yes, clear it all', function () {
+      S = blank(S.month || monthStr(new Date())); save(); renderAll();
+    }, this);
+  };
+
+  document.querySelectorAll('#chartBlock [data-mode]').forEach(function (b) { b.onclick = function () { CH.mode = b.getAttribute('data-mode'); renderChart(); }; });
+  document.querySelectorAll('#chartBlock [data-scope]').forEach(function (b) { b.onclick = function () { CH.scope = b.getAttribute('data-scope'); renderChart(); }; });
+
+  ['plT', 'plS', 'plC', 'plN', 'plRate'].forEach(function (id) { $(id).addEventListener('input', renderPlannerOne); });
+  ['plX', 'plY'].forEach(function (id) { $(id).addEventListener('input', renderPlannerAll); });
+  ['plT', 'plS', 'plC', 'plN', 'plRate', 'plX', 'plY'].forEach(function (id) { $(id).addEventListener('focus', function () { this.select(); }); });
+  $('plGoal').addEventListener('change', function () {
+    var g = this.value === '' ? null : S.goals[parseInt(this.value, 10)];
+    if (g) { $('plT').value = num(g.t) || ''; $('plS').value = num(g.s) || ''; $('plC').value = num(g.m) || ''; }
+    renderPlannerOne();
+  });
+  $('backup').onclick = function () { openBackup(this); };
+  $('nextMonth').onclick = function () {
+    var nxt = monthAdd(S.month, 1);
+    openConfirm('Start ' + monthName(nxt) + '?',
+      'This month is saved to History first. Each goal\'s saved amount grows by its planned contribution, and goals that reach their target move to Reached. Bills are unticked and expense Actuals go back to zero. Income and budgets stay. Debt balances are not changed, so update them from your statements.',
+      'Start ' + monthName(nxt), startNextMonth, this, 'primary');
+  };
+
+  /* ---------- History ---------- */
+  function sumv(a) { return a.reduce(function (t, o) { return t + num(o.v); }, 0); }
+  function totals(h) {
+    var b = sumv(h.bills || []), sp = sumv(h.exp || []), sd = num(h.saved) + num(h.debt);
+    return { inc: num(h.income), bills: b, spend: sp, sd: sd, left: num(h.income) - b - sp - sd };
+  }
+  function histRows() {
+    var rows = (S.history || []).filter(function (h) { return h.month !== S.month; }).map(function (h) { return { h: h, live: false }; });
+    rows.push({ h: snapshot(), live: true });
+    rows.sort(function (a, b) { return a.h.month < b.h.month ? -1 : 1; });
+    return rows;
+  }
+  function shortMonth(ym) { return new Date(ym + '-01T12:00:00').toLocaleString('en-CA', { month: 'short' }); }
+  function monthYr(ym) { return new Date(ym + '-01T12:00:00').toLocaleString('en-CA', { month: 'short', year: 'numeric' }); }
+  function itemMap(h) {
+    var m = {};
+    function add(type, o) {
+      var nm = cleanName(o.n), key = type + ':' + nm.toLowerCase();
+      if (!(num(o.v) > 0)) return;
+      if (!m[key]) m[key] = { key: key, type: type, name: nm, v: 0 };
+      m[key].v += num(o.v);
+    }
+    (h.bills || []).forEach(function (o) { add('Bill', o); });
+    (h.exp || []).forEach(function (o) { add('Expense', o); });
+    return m;
+  }
+  function drawHistChart(rows) {
+    var svg = $('histChart'); svg.textContent = '';
+    var data = rows.slice(-12), W = Math.max(280, Math.round($('histBox').clientWidth - 32)) || 340, H = 200, L = 46, B = 24, T0 = 10, R = 6;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var mx = 0; data.forEach(function (r) { var t = totals(r.h); mx = Math.max(mx, t.inc, t.bills + t.spend); });
+    if (!(mx > 0)) mx = 1;
+    var mag = Math.pow(10, Math.floor(Math.log10(mx))), step = [1, 2, 2.5, 5, 10].map(function (f) { return f * mag; }).filter(function (v) { return mx / v <= 4.001; })[0] || mag * 10, top = Math.ceil(mx / step) * step;
+    function ns(tag, a) { var n = document.createElementNS(SVGNS, tag); Object.keys(a || {}).forEach(function (k) { n.setAttribute(k, a[k]); }); return n; }
+    var ph = H - B - T0;
+    for (var v = 0; v <= top + 1e-6; v += step) {
+      var y = T0 + ph - v / top * ph;
+      svg.appendChild(ns('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: 'var(--line)', 'stroke-width': 1 }));
+      var tx = ns('text', { x: L - 6, y: y + 4, 'text-anchor': 'end' }); tx.textContent = v >= 1000 ? (v / 1000) + 'k' : String(v); svg.appendChild(tx);
+    }
+    var gw = (W - L - R) / data.length, bw = Math.max(4, Math.min(26, gw * 0.36));
+    data.forEach(function (r, i) {
+      var t = totals(r.h), cx = L + gw * i + gw / 2, sp = t.bills + t.spend;
+      [[t.inc, 'bi', 'Income', -bw - 1], [sp, 'bs', 'Bills + spending', 1]].forEach(function (b) {
+        var hh = Math.max(b[0] > 0 ? 2 : 0, b[0] / top * ph), rc = ns('rect', { class: b[1], x: cx + b[3], y: T0 + ph - hh, width: bw, height: hh, rx: 2 });
+        var tt = ns('title'); tt.textContent = monthYr(r.h.month) + ' · ' + b[2] + ' ' + money(b[0]); rc.appendChild(tt); svg.appendChild(rc);
+      });
+      var lb = ns('text', { x: cx, y: H - 6, 'text-anchor': 'middle' }); lb.textContent = shortMonth(r.h.month); svg.appendChild(lb);
+    });
+  }
+  var EDIT = null;
+  function openEdit(h) { EDIT = h; renderHistory(); window.scrollTo(0, 0); }
+  function editSum() {
+    var t = totals(EDIT);
+    $('editSum').textContent = 'Income ' + money(t.inc) + ' · Bills ' + money(t.bills) + ' · Spending ' + money(t.spend) + ' · Goals + debt ' + money(t.sd) + ' · Left over ' + money(t.left);
+  }
+  function editRows(key, tbId) {
+    var tb = $(tbId); tb.textContent = '';
+    EDIT[key].forEach(function (o, i) {
+      var tr = el('tr'), n = el('input', { type: 'text', 'aria-label': 'Name' }), v = el('input', { type: 'number', 'aria-label': 'Amount', min: 0, step: '0.01', placeholder: '0' });
+      n.value = o.n || ''; n.oninput = function () { o.n = n.value; save(); editSum(); };
+      v.value = num(o.v) ? o.v : ''; v.onfocus = function () { v.select(); }; v.oninput = function () { o.v = num(v.value); save(); editSum(); };
+      var x = el('button', { class: 'x', 'aria-label': 'Remove row', text: '✕' });
+      x.onclick = function () { EDIT[key].splice(i, 1); save(); renderEdit(); };
+      tr.appendChild(el('td', {}, [n])); tr.appendChild(el('td', { class: 'r' }, [v])); tr.appendChild(el('td', { class: 'del' }, [x])); tb.appendChild(tr);
+    });
+    if (!EDIT[key].length) tb.appendChild(el('tr', {}, [el('td', { class: 'empty', colspan: 3, text: 'Nothing here yet.' })]));
+  }
+  function renderEdit() {
+    $('editTitle').textContent = 'Editing ' + monthName(EDIT.month);
+    $('edInc').value = num(EDIT.income) || ''; $('edSaved').value = num(EDIT.saved) || ''; $('edDebt').value = num(EDIT.debt) || '';
+    editRows('bills', 'editBills'); editRows('exp', 'editExp'); editSum();
+  }
+  [['edInc', 'income'], ['edSaved', 'saved'], ['edDebt', 'debt']].forEach(function (f) {
+    $(f[0]).addEventListener('focus', function () { this.select(); });
+    $(f[0]).addEventListener('input', function () { if (!EDIT) return; EDIT[f[1]] = num(this.value); save(); editSum(); });
+  });
+  $('editDone').onclick = function () { EDIT = null; renderHistory(); window.scrollTo(0, 0); };
+  $('editAddBill').onclick = function () {
+    openAdd({ title: 'Add bill · ' + monthName(EDIT.month), fields: [{ key: 'n', label: 'Bill name', type: 'text', ph: 'Rent' }, { key: 'v', label: 'Amount', type: 'number', ph: '0.00' }],
+      onAdd: function (v) { EDIT.bills.push({ n: v.n, v: v.v, p: 0 }); renderEdit(); } }, this);
+  };
+  $('editAddExp').onclick = function () {
+    openAdd({ title: 'Add expense · ' + monthName(EDIT.month), fields: [{ key: 'n', label: 'Category', type: 'cat' }, { key: 'v', label: 'Amount spent', type: 'number', ph: '0.00' }],
+      onAdd: function (v) { EDIT.exp.push({ n: v.n, v: v.v, b: 0, p: 0 }); renderEdit(); } }, this);
+  };
+  function renderFlow(tot) {
+    var inc = tot.inc, out = tot.spent, plan = tot.planned, mx = Math.max(inc, out, plan, 1);
+    $('flowIn').style.width = inc / mx * 100 + '%'; $('flowOut').style.width = out / mx * 100 + '%'; $('flowPlan').style.width = plan / mx * 100 + '%';
+    $('flowInV').textContent = money(inc); $('flowOutV').textContent = money(out); $('flowPlanV').textContent = money(plan);
+    var pct = inc > 0 ? Math.round(out / inc * 100) : 0, left = inc - out;
+    $('flowTotal').textContent = inc > 0 ? pct + '% of income spent' : '';
+    $('flowNote').textContent = inc > 0
+      ? (left >= 0 ? money(left) + ' of your money in has not been spent yet.' : 'You have spent ' + money(-left) + ' more than came in.') + (plan > inc ? ' Planned spending is ' + money(plan - inc) + ' above your income.' : '')
+      : 'Add your take-home on the Income tab to compare it with what goes out.';
+  }
+  function renderHistory() {
+    $('histEdit').hidden = !EDIT;
+    document.querySelectorAll('#page-history > section:not(#histEdit)').forEach(function (x) { x.hidden = !!EDIT; });
+    if (EDIT) { renderEdit(); return; }
+    var rows = histRows(), saved = rows.filter(function (r) { return !r.live; });
+    var hasData = rows.some(function (r) { var t = totals(r.h); return t.inc > 0 || t.bills > 0 || t.spend > 0; });
+    $('histEmpty').hidden = saved.length > 0;
+    $('histBox').hidden = !hasData;
+    $('histNote').textContent = saved.length ? saved.length + ' saved month' + (saved.length === 1 ? '' : 's') : 'No saved months yet';
+    if (hasData) drawHistChart(rows);
+    // table, newest first
+    var tb = $('histBody'); tb.textContent = '';
+    rows.slice().reverse().forEach(function (r) {
+      var t = totals(r.h), tr = el('tr');
+      tr.appendChild(el('td', { text: monthYr(r.h.month) + (r.live ? ' · so far' : ''), style: 'white-space:nowrap' }));
+      [t.inc, t.bills, t.spend, t.sd].forEach(function (v) { tr.appendChild(el('td', { class: 'calc', text: money(v) })); });
+      tr.appendChild(el('td', { class: 'calc ' + (t.left < 0 ? 'neg' : 'pos'), text: money(t.left) }));
+      var cell = el('td', { style: 'white-space:nowrap; text-align:right' });
+      if (!r.live) {
+        var eb = el('button', { text: 'Edit', 'aria-label': 'Edit ' + monthYr(r.h.month), style: 'padding:2px 10px' });
+        eb.onclick = function () { openEdit(r.h); };
+        cell.appendChild(eb);
+        var x = el('button', { class: 'x', 'aria-label': 'Remove ' + monthYr(r.h.month) + ' from history', text: '✕' });
+        x.onclick = function () {
+          openConfirm('Remove ' + monthName(r.h.month) + '?', 'This deletes the saved record for that month only. It cannot be undone.', 'Remove', function () {
+            S.history = (S.history || []).filter(function (h) { return h !== r.h; }); save(); renderHistory();
+          }, x, 'danger');
+        };
+        cell.appendChild(x);
+      }
+      tr.appendChild(cell); tb.appendChild(tr);
+    });
+    // habits: average per month over saved months (or the live month if none)
+    var src = saved.length ? saved : rows, agg = {};
+    src.forEach(function (r) {
+      var m = itemMap(r.h);
+      Object.keys(m).forEach(function (k) { if (!agg[k]) agg[k] = { name: m[k].name, type: m[k].type, sum: 0, n: 0 }; agg[k].sum += m[k].v; agg[k].n++; });
+    });
+    var list = Object.keys(agg).map(function (k) { var a = agg[k]; a.avg = a.sum / a.n; return a; }).sort(function (a, b) { return b.avg - a.avg; });
+    var hb = $('habits'); hb.textContent = '';
+    $('habitNote').textContent = saved.length ? 'Over ' + saved.length + ' month' + (saved.length === 1 ? '' : 's') : 'This month so far';
+    if (!list.length) hb.appendChild(el('p', { class: 'chart-empty', text: 'Nothing to show yet. Add bills and expenses first.' }));
+    var top = list.length ? list[0].avg : 1;
+    list.slice(0, 12).forEach(function (a) {
+      var bar = el('div', { class: 'hbar' }, [el('i')]); bar.firstChild.style.width = Math.max(2, a.avg / top * 100) + '%';
+      hb.appendChild(el('div', { class: 'hrow' }, [el('span', { class: 'nm', text: a.name }), bar, el('span', { class: 'am', text: money(a.avg) })]));
+    });
+    // track one item
+    var sel = $('trackSel'), prev = sel.value, all = {};
+    rows.forEach(function (r) { var m = itemMap(r.h); Object.keys(m).forEach(function (k) { all[k] = m[k]; }); });
+    var keys = Object.keys(all).sort(function (a, b) { return all[a].type === all[b].type ? all[a].name.localeCompare(all[b].name) : (all[a].type < all[b].type ? -1 : 1); });
+    sel.textContent = '';
+    var og = {};
+    keys.forEach(function (k) {
+      var t = all[k].type;
+      if (!og[t]) { og[t] = el('optgroup', { label: t === 'Bill' ? 'Bills' : 'Expenses' }); sel.appendChild(og[t]); }
+      og[t].appendChild(el('option', { value: k, text: all[k].name }));
+    });
+    if (keys.indexOf(prev) >= 0) sel.value = prev;
+    renderTrack(rows, saved);
+  }
+  function renderTrack(rows, saved) {
+    var key = $('trackSel').value, st = $('trackStats'), tl = $('trackList'); st.textContent = ''; tl.textContent = '';
+    if (!key) { tl.appendChild(el('p', { class: 'chart-empty', text: 'No bills or expenses to track yet.' })); return; }
+    var vals = rows.map(function (r) { var m = itemMap(r.h); return { month: r.h.month, v: m[key] ? m[key].v : 0, live: r.live }; });
+    var sv = vals.filter(function (x) { return !x.live; }), base = sv.length ? sv : vals, nz = base.filter(function (x) { return x.v > 0; });
+    function stat(l, v, sub) { st.appendChild(el('div', { class: 'card' }, [el('span', { class: 'small', text: l }), el('span', { class: 'big', text: v }), el('span', { class: 'small', text: sub || '' })])); }
+    if (nz.length) {
+      var avg = nz.reduce(function (t, x) { return t + x.v; }, 0) / nz.length;
+      var hi = nz.reduce(function (a, b) { return b.v > a.v ? b : a; }), lo = nz.reduce(function (a, b) { return b.v < a.v ? b : a; });
+      stat('Average', money(avg), nz.length + ' month' + (nz.length === 1 ? '' : 's'));
+      stat('Highest', money(hi.v), monthYr(hi.month)); stat('Lowest', money(lo.v), monthYr(lo.month));
+    }
+    var mx = Math.max.apply(null, vals.map(function (x) { return x.v; }).concat([1]));
+    vals.slice().reverse().forEach(function (x, i, arr) {
+      var older = arr[i + 1], d = '';
+      if (older && older.v > 0 && x.v > 0) { var diff = x.v - older.v; d = diff === 0 ? 'no change' : (diff > 0 ? '+' : '−') + money(Math.abs(diff)); }
+      var bar = el('div', { class: 'hbar' }, [el('i')]); bar.firstChild.style.width = (x.v / mx * 100) + '%';
+      tl.appendChild(el('div', { class: 'hrow' }, [el('span', { class: 'nm', text: monthYr(x.month) + (x.live ? ' · so far' : '') }), bar,
+        el('span', { class: 'am', text: x.v > 0 ? money(x.v) : '—' })]));
+      if (d) { tl.lastChild.querySelector('.nm').appendChild(el('div', { class: 'd', text: d })); }
+    });
+  }
+  $('trackSel').addEventListener('change', function () { var rows = histRows(); renderTrack(rows, rows.filter(function (r) { return !r.live; })); });
+  window.addEventListener('resize', function () { if (PAGE === 'history') renderHistory(); });
+
+  /* ---------- Pages (bottom bar) ---------- */
+  var PAGE = 'home';
+  var PAGEINFO = {
+    home: ['Monthly Budget Tracker', 'Paid on the 15th and the last day. Everything is saved in this browser only.'],
+    income: ['Income', 'What actually hits your account on each pay, after tax.'],
+    bills: ['Bills', 'Fixed costs you pay from each pay. Tick Paid once a bill is paid.'],
+    expenses: ['Expenses', 'Everyday spending by category. Set a budget, then keep Actual updated.'],
+    goals: ['Goals', 'Savings targets that carry over until they are met.'],
+    debts: ['Debts', 'Sorted by highest interest first (avalanche method).'],
+    history: ['History', 'Saved months: compare income, bills and spending over time.'],
+    settings: ['Settings', 'Colors, backup and help.']
+  };
+  function applyView() {
+    document.querySelectorAll('.page').forEach(function (pg) { pg.hidden = (' ' + pg.getAttribute('data-pages') + ' ').indexOf(' ' + PAGE + ' ') < 0; });
+    document.querySelectorAll('[data-sec]').forEach(function (x) { x.hidden = x.getAttribute('data-sec') !== PAGE; });
+    document.querySelectorAll('#nav [data-go]').forEach(function (b) {
+      if (b.getAttribute('data-go') === PAGE) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $('pageTitle').textContent = PAGEINFO[PAGE][0]; $('pageSub').textContent = PAGEINFO[PAGE][1];
+  }
+  function showPage(p) {
+    PAGE = p; if (p !== 'history') EDIT = null; applyView(); window.scrollTo(0, 0);
+    if (p === 'settings') refreshColorUI();
+    if (p === 'history') renderHistory();
+  }
+  document.querySelectorAll('#nav [data-go]').forEach(function (b) { b.onclick = function () { showPage(b.getAttribute('data-go')); }; });
+
+  /* ---------- Colors ---------- */
+  var THEME_KEY = 'budget-tracker-theme', T = null;
+  var LIGHT_S = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'], LIGHT_O = '#9aa8a3';
+  var DARK_S = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'], DARK_O = '#5c6e68';
+  var PRESETS = [
+    { id: 'default', name: 'Match device' },
+    { id: 'ocean', name: 'Ocean', bg: '#f1f5fb', surface: '#ffffff', fg: '#14202e', accent: '#1f5fbf' },
+    { id: 'violet', name: 'Violet', bg: '#f5f2fb', surface: '#ffffff', fg: '#1d1830', accent: '#6a3fc2' },
+    { id: 'rose', name: 'Rose', bg: '#fbf3f5', surface: '#ffffff', fg: '#2b1820', accent: '#b8325f' },
+    { id: 'sand', name: 'Sand', bg: '#f8f3ea', surface: '#fffdf8', fg: '#2a2114', accent: '#9a5b00' },
+    { id: 'slate', name: 'Slate', bg: '#f0f1f3', surface: '#ffffff', fg: '#16181c', accent: '#2f3b4a' },
+    { id: 'midnight', name: 'Midnight', bg: '#0c1220', surface: '#141c2f', fg: '#e6ecfa', accent: '#7aa7ff' },
+    { id: 'forest', name: 'Forest', bg: '#0e1713', surface: '#16241d', fg: '#e3efe7', accent: '#6fd08c' },
+    { id: 'charcoal', name: 'Charcoal', bg: '#121212', surface: '#1e1e20', fg: '#ececec', accent: '#ffb454' }
+  ];
+  var FIELDS = [['accent', 'Accent', '--accent'], ['bg', 'Background', '--bg'], ['surface', 'Cards', '--surface'], ['fg', 'Text', '--fg']];
+  var THEME_VARS = ['--bg', '--surface', '--fg', '--muted', '--line', '--field', '--accent', '--accent-soft', '--on-accent', '--good', '--warn', '--bad', '--s-other']
+    .concat([1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '--s' + i; }));
+  function isHex(x) { return typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x); }
+  function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function toHex(a) { return '#' + a.map(function (v) { return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0'); }).join(''); }
+  function mix(a, b, t) { var x = rgb(a), y = rgb(b); return toHex([0, 1, 2].map(function (i) { return x[i] * t + y[i] * (1 - t); })); }
+  function lum(h) {
+    var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  try { var tr = localStorage.getItem(THEME_KEY); T = tr ? JSON.parse(tr) : null; } catch (e) { T = null; }
+  if (!T || !isHex(T.bg) || !isHex(T.surface) || !isHex(T.fg) || !isHex(T.accent)) T = null;
+  else if (T.series && (!Array.isArray(T.series) || T.series.length !== 8 || !T.series.every(isHex))) T.series = null;
+  function saveTheme() { try { if (T) localStorage.setItem(THEME_KEY, JSON.stringify(T)); else localStorage.removeItem(THEME_KEY); } catch (e) {} }
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function currentBase() { var o = {}; FIELDS.forEach(function (f) { o[f[0]] = cssVar(f[2]); }); return o; }
+  function currentSeries() { return [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return cssVar('--s' + i); }); }
+  function applyTheme() {
+    var st = document.documentElement.style;
+    THEME_VARS.forEach(function (v) { st.removeProperty(v); });
+    st.removeProperty('color-scheme');
+    var mt = document.querySelector('meta[name="theme-color"]');
+    if (mt && !mt.getAttribute('data-def')) mt.setAttribute('data-def', mt.getAttribute('content') || '');
+    if (mt) mt.setAttribute('content', T ? T.surface : mt.getAttribute('data-def'));
+    if (!T) return;
+    var dark = lum(T.bg) < 0.18, v = {
+      '--bg': T.bg, '--surface': T.surface, '--fg': T.fg, '--accent': T.accent,
+      '--muted': mix(T.fg, T.bg, 0.62), '--line': mix(T.fg, T.bg, 0.17), '--field': mix(T.bg, T.surface, 0.55),
+      '--accent-soft': mix(T.accent, T.surface, dark ? 0.24 : 0.14),
+      '--on-accent': ratio(T.accent, '#ffffff') >= ratio(T.accent, '#101010') ? '#ffffff' : '#101010',
+      '--good': dark ? '#5fcf8a' : '#1a7a43', '--warn': dark ? '#e3a645' : '#a56200', '--bad': dark ? '#ff8a80' : '#b3261e',
+      '--s-other': dark ? DARK_O : LIGHT_O
+    };
+    var ser = T.series || (dark ? DARK_S : LIGHT_S);
+    ser.forEach(function (c, i) { v['--s' + (i + 1)] = c; });
+    Object.keys(v).forEach(function (k) { st.setProperty(k, v[k]); });
+    st.setProperty('color-scheme', dark ? 'dark' : 'light');
+  }
+  function ensureT() { if (!T) { T = currentBase(); T.preset = 'custom'; T.series = null; } }
+  function refreshColorUI() {
+    var base = currentBase(), ser = currentSeries();
+    FIELDS.forEach(function (f) {
+      var i = $('th_' + f[0]); if (isHex(base[f[0]]) && i.value.toLowerCase() !== base[f[0]].toLowerCase()) i.value = base[f[0]];
+      $('thv_' + f[0]).textContent = base[f[0]];
+    });
+    ser.forEach(function (c, i) { var inp = $('ths_' + i); if (isHex(c) && inp.value.toLowerCase() !== c.toLowerCase()) inp.value = c; });
+    document.querySelectorAll('#presets .preset').forEach(function (b) {
+      var id = b.getAttribute('data-id');
+      b.setAttribute('aria-pressed', (T ? T.preset === id : id === 'default') ? 'true' : 'false');
+    });
+    var bad = [];
+    if (isHex(base.fg) && isHex(base.surface) && ratio(base.fg, base.surface) < 4.5) bad.push('text on cards');
+    if (isHex(base.fg) && isHex(base.bg) && ratio(base.fg, base.bg) < 4.5) bad.push('text on the background');
+    if (isHex(base.accent) && isHex(base.surface) && ratio(base.accent, base.surface) < 4.5) bad.push('accent-colored text');
+    $('contrastNote').textContent = bad.length ? 'Heads up: ' + bad.join(', ') + ' may be hard to read with these colors. Try a lighter or darker choice.' : '';
+  }
+  function themeChanged() { applyTheme(); saveTheme(); refreshColorUI(); }
+  PRESETS.forEach(function (p) {
+    var pv = el('span', { class: 'pv' }), chip = el('i'), dot = el('b');
+    if (p.bg) { pv.style.background = p.bg; chip.style.background = p.surface; dot.style.background = p.accent; }
+    else { pv.style.background = 'linear-gradient(90deg,#f2f5f4 50%,#0f1816 50%)'; chip.style.background = 'rgba(255,255,255,.55)'; dot.style.background = '#0d6b5b'; }
+    pv.appendChild(chip); pv.appendChild(dot);
+    var b = el('button', { type: 'button', class: 'preset', 'data-id': p.id, 'aria-pressed': 'false' }, [pv, el('span', { text: p.name })]);
+    b.onclick = function () {
+      T = p.bg ? { preset: p.id, bg: p.bg, surface: p.surface, fg: p.fg, accent: p.accent, series: null } : null;
+      themeChanged();
+    };
+    $('presets').appendChild(b);
+  });
+  FIELDS.forEach(function (f) {
+    var inp = el('input', { type: 'color', id: 'th_' + f[0] }), lab = el('label', { for: 'th_' + f[0], text: f[1] }), code = el('code', { id: 'thv_' + f[0] });
+    inp.addEventListener('input', function () { ensureT(); T[f[0]] = inp.value; T.preset = 'custom'; themeChanged(); });
+    $('pickers').appendChild(el('div', { class: 'cfield' }, [inp, el('div', {}, [lab, code])]));
+  });
+  for (var si = 0; si < 8; si++) (function (i) {
+    var inp = el('input', { type: 'color', id: 'ths_' + i, 'aria-label': 'Chart color ' + (i + 1) });
+    inp.addEventListener('input', function () { ensureT(); if (!T.series) T.series = currentSeries(); T.series[i] = inp.value; T.preset = 'custom'; themeChanged(); });
+    $('seriesPickers').appendChild(el('div', { class: 'cfield' }, [inp, el('div', {}, [el('label', { for: 'ths_' + i, text: 'Color ' + (i + 1) })])]));
+  })(si);
+  $('seriesReset').onclick = function () { if (T) { T.series = null; themeChanged(); } };
+  $('themeReset').onclick = function () { T = null; themeChanged(); };
+  applyTheme(); refreshColorUI();
+
+  renderAll();
+  if (!collect('actual', 'all').length) { CH.mode = 'budget'; renderChart(); }
+  var plOpts = $('plGoal').options;
+  if (plOpts.length > 1) { $('plGoal').value = plOpts[1].value; $('plGoal').dispatchEvent(new Event('change')); } else renderPlannerOne();
+})();
+</script>
+<script>if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>
