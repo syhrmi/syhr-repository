@@ -16,24 +16,24 @@
 :root {
   --bg: #f2f5f4; --surface: #ffffff; --fg: #15231f; --muted: #5b6b66; --line: #d6dfdc;
   --accent: #0d6b5b; --accent-soft: #dcefe9; --good: #1a7a43; --warn: #a56200; --bad: #b3261e;
-  --field: #f7faf9;
-  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s-other: #9aa8a3;
+  --field: #f7faf9; --on-accent: #ffffff;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s-other: #9aa8a3;
   --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0f1816; --surface: #17231f; --fg: #e4eeea; --muted: #8fa39c; --line: #2a3a35;
-  --accent: #4cc4ab; --accent-soft: #1b3a33; --good: #5fcf8a; --warn: #e3a645; --bad: #ff8a80; --field: #121d1a; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s-other: #5c6e68; color-scheme: dark; } }
+  --accent: #4cc4ab; --accent-soft: #1b3a33; --good: #5fcf8a; --warn: #e3a645; --bad: #ff8a80; --field: #121d1a; --on-accent: #0f1816; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s-other: #5c6e68; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #0f1816; --surface: #17231f; --fg: #e4eeea; --muted: #8fa39c; --line: #2a3a35;
-  --accent: #4cc4ab; --accent-soft: #1b3a33; --good: #5fcf8a; --warn: #e3a645; --bad: #ff8a80; --field: #121d1a; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s-other: #5c6e68; color-scheme: dark; }
+  --accent: #4cc4ab; --accent-soft: #1b3a33; --good: #5fcf8a; --warn: #e3a645; --bad: #ff8a80; --field: #121d1a; --on-accent: #0f1816; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s-other: #5c6e68; color-scheme: dark; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); padding-block: 24px 64px;
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); padding-block: 20px calc(84px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
-h1 { font-size: 1.7rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1 { font-size: 1.5rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
 h2 { font-size: 1.15rem; margin: 0; text-wrap: balance; }
 h3 { font-size: .8rem; margin: 0; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
 p { margin: 0; }
@@ -72,7 +72,7 @@ details.howto summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 560px) { .howto dl { grid-template-columns: 1fr; gap: 0; } .howto dd { margin-bottom: 8px; } }
 
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tab { text-align: left; padding: 10px 14px; border-radius: 8px; display: flex; flex-direction: column; gap: 2px; background: var(--surface); }
+.tab { text-align: left; padding: 7px 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 2px; background: var(--surface); }
 .tab .t { font-weight: 600; }
 .tab .s { font-family: var(--mono); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
@@ -140,7 +140,7 @@ tr.paid input[type=text] { text-decoration: line-through; color: var(--muted); }
 .dfield.dcheck { flex-direction: row; align-items: center; justify-content: space-between; }
 .dialog .dcheck input { width: 20px; height: 20px; accent-color: var(--accent); }
 button.danger { background: var(--bad); color: var(--surface); border-color: var(--bad); font-weight: 600; }
-button.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
 .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(8, 16, 14, .55); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .dialog { background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; width: min(420px, 100%); max-height: 100%; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
 .dialog form { display: flex; flex-direction: column; gap: 12px; }
@@ -169,6 +169,57 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
 .crow .pc { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
 .chart-empty { color: var(--muted); padding: 8px 4px; }
 @media (prefers-reduced-motion: no-preference) { .bar > i { transition: width .25s; } }
+
+/* bottom bar + pages */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.page { display: flex; flex-direction: column; gap: 26px; }
+#page-pay { gap: 14px; }
+.paybar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); padding: 6px 0 8px; box-shadow: 0 1px 0 var(--line); }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.navin { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 640px; margin: 0 auto; }
+.nav button { border: 0; border-radius: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 58px; padding: 8px 0 6px; font-size: .62rem; font-weight: 500; line-height: 1.1; min-width: 0; }
+.nav button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav button:hover { color: var(--fg); }
+.nav button[aria-current="page"] { color: var(--accent); font-weight: 600; box-shadow: inset 0 2px 0 var(--accent); background: var(--accent-soft); }
+/* settings */
+.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.preset { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 7px; text-align: left; font-size: .82rem; }
+.preset[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.preset .pv { height: 34px; border-radius: 5px; border: 1px solid rgba(128, 128, 128, .35); display: flex; align-items: center; gap: 6px; padding: 0 6px; }
+.preset .pv i { width: 24px; height: 16px; border-radius: 3px; display: block; border: 1px solid rgba(128, 128, 128, .35); }
+.preset .pv b { width: 12px; height: 12px; border-radius: 50%; display: block; margin-left: auto; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.cfield { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.cfield input[type=color] { width: 40px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; flex: none; }
+.cfield label { font-weight: 600; font-size: .85rem; display: block; }
+.cfield code { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+details.howto summary + .cgrid, details.howto summary + .hint { margin-top: 12px; }
+.flow { display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.frow { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.frow .fl { font-size: .85rem; color: var(--muted); }
+.frow .am { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ftrack { height: 18px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.ftrack i { display: block; height: 100%; width: 0; border-radius: 4px; }
+@media (prefers-reduced-motion: no-preference) { .ftrack i { transition: width .25s; } }
+#histEdit h3 { margin-top: 6px; }
+
+/* history */
+#histChart { width: 100%; height: auto; display: block; }
+#histChart text { fill: var(--muted); font-size: 11px; }
+#histChart .bi { fill: var(--s1); } #histChart .bs { fill: var(--s2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; color: var(--muted); font-size: .85rem; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.hrow { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.hrow:last-child { border-bottom: 0; }
+.hrow .nm { overflow-wrap: anywhere; }
+.hrow .am { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.hrow .d { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.hbar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.hbar i { display: block; height: 100%; background: var(--accent); }
+.hlist { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 </style>
 </head>
 <body>
@@ -176,30 +227,36 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Monthly Budget Tracker</h1>
-      <p class="sub">Paid on the 15th and the last day. Fill in each pay period on its own, then set up goals and debts below. Everything is saved in this browser only.</p>
+      <h1 id="pageTitle">Monthly Budget Tracker</h1>
+      <p class="sub" id="pageSub"></p>
     </div>
+  </header>
+
+  <section class="page" id="page-home" data-pages="home">
     <div class="tools">
       <label for="month" class="note">Month</label>
       <input type="month" id="month" style="width:auto">
-      <button id="nextMonth" title="Carry goals forward and reset the month's bills and spending">Start next month</button>
-      <button id="backup" title="Download, copy or restore a backup of your data">Backup</button>
-      <button id="clear" class="ghost" title="Removes the example rows so you can start with your own numbers">Clear examples</button>
+      <button id="nextMonth" title="Carry goals forward and reset the month's bills and expenses">Start next month</button>
     </div>
-  </header>
-  <p class="example" id="exampleNote">Example numbers are loaded so you can see how it works. Replace them or use Clear examples.</p>
-
-  <div class="summary" id="summary"></div>
-
-  <section class="block" id="goalStrip" hidden>
+    <p class="example" id="exampleNote">Example numbers are loaded so you can see how it works. Replace them or use Clear examples in Settings.</p>
+    <div class="summary" id="summary"></div>
+    <section class="block" id="goalStrip" hidden>
     <div class="block-head"><h2>Goal progress</h2><span class="total num" id="goalStripNote"></span></div>
     <div class="goalgrid" id="goalGrid"></div>
     <p class="note" id="reachedNote"></p>
   </section>
-
-  <section class="block" id="chartBlock">
+    <section class="block" id="flowBlock">
+      <div class="block-head"><h2>Money in vs out</h2><span class="total num" id="flowTotal"></span></div>
+      <div class="flow" id="flow">
+        <div class="frow"><span class="fl">Money in</span><div class="ftrack"><i id="flowIn" style="background:var(--s1)"></i></div><span class="am" id="flowInV"></span></div>
+        <div class="frow"><span class="fl">Spent so far</span><div class="ftrack"><i id="flowOut" style="background:var(--s2)"></i></div><span class="am" id="flowOutV"></span></div>
+        <div class="frow"><span class="fl">Planned out</span><div class="ftrack"><i id="flowPlan" style="background:var(--s2);opacity:.45"></i></div><span class="am" id="flowPlanV"></span></div>
+      </div>
+      <p class="note" id="flowNote"></p>
+    </section>
+    <section class="block" id="chartBlock">
     <div class="block-head"><h2>Where the money goes</h2><span class="total num" id="chartTotal"></span></div>
-    <p class="hint">Each slice is one bill or spending category, with the biggest six shown and the rest grouped as Other. Hover or tab onto a slice to see its amount. The list beside it has every figure.</p>
+    <p class="hint">Each slice is one bill or expense, using the names you entered. Colors repeat after eight items, so use the list beside the chart, which names every slice with its amount and share. Hover or tab onto a slice to see it in the centre.</p>
     <div class="row">
       <div class="seg" role="group" aria-label="Measure"><button type="button" data-mode="actual" aria-pressed="true">Spent so far</button><button type="button" data-mode="budget" aria-pressed="false">Budgeted</button></div>
       <div class="seg" role="group" aria-label="Period"><button type="button" data-scope="all" aria-pressed="true">Whole month</button><button type="button" data-scope="0" aria-pressed="false">1st pay</button><button type="button" data-scope="1" aria-pressed="false">2nd pay</button></div>
@@ -210,27 +267,17 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
     </div>
     <p class="note" id="chartNote"></p>
   </section>
+  </section>
 
-  <details class="howto" open>
-    <summary>What to enter under each header</summary>
-    <dl>
-      <dt>Take-home</dt><dd>What the deposit for that pay period is, after tax. One row per source; most people have one row per pay.</dd>
-      <dt>Fixed bills</dt><dd>Costs that are about the same each month. Put each bill in the pay period you will pay it from, enter its amount, and tick Paid once it is paid. Ticked bills count as spent.</dd>
-      <dt>Everyday spending</dt><dd>Costs that vary: groceries, gas, eating out. Budget what that half of the month can afford, then keep Actual updated as you spend.</dd>
-      <dt>Goals</dt><dd>Name, the finish amount, what is saved so far and what you add this month. "Paid from" picks which pay period the money comes out of.</dd>
-      <dt>Debts</dt><dd>Balance owed today, yearly APR %, and the minimum payment. "Paid from" is the pay period you make the minimum in. Extra money goes to the highest APR first.</dd>
-      <dt>Left after this pay</dt><dd>Take-home minus everything planned for that pay period (bills, spending, goals, debts). Green means money to spare, red means you are short.</dd>
-    </dl>
-  </details>
+  <section class="page" id="page-pay" data-pages="income bills expenses">
+    <div class="paybar"><div class="tabs" role="tablist" aria-label="Pay period">
+      <button class="tab" role="tab" id="tab0" aria-controls="period0" aria-selected="true"><span class="t">1st pay · the 15th</span><span class="s" id="tabS0"></span></button>
+      <button class="tab" role="tab" id="tab1" aria-controls="period1" aria-selected="false"><span class="t">2nd pay · month-end</span><span class="s" id="tabS1"></span></button>
+    </div></div>
+    <div id="periods"></div>
+  </section>
 
-  <div class="tabs" role="tablist" aria-label="Pay period">
-    <button class="tab" role="tab" id="tab0" aria-controls="period0" aria-selected="true"><span class="t">1st pay · the 15th</span><span class="s" id="tabS0"></span></button>
-    <button class="tab" role="tab" id="tab1" aria-controls="period1" aria-selected="false"><span class="t">2nd pay · month-end</span><span class="s" id="tabS1"></span></button>
-  </div>
-
-  <div id="periods"></div>
-
-  <div class="shared">
+  <section class="page" id="page-goals" data-pages="goals">
     <section class="block">
       <div class="block-head"><h2>Goals</h2><span class="total num" id="goalTotal"></span></div>
       <p class="hint"><b>Enter:</b> goal name, <b>target</b>, <b>saved so far</b>, <b>this month</b> (what you add now) and which pay it comes from. Months left assumes you repeat that amount. A goal stays on the list until it reaches its target: press <b>Start next month</b> at the top to add this month's amount to Saved so far.</p>
@@ -240,7 +287,6 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
       </table></div>
       <div class="row"><button id="addGoal">+ Add goal</button></div>
     </section>
-
     <section class="block" id="planner">
       <div class="block-head"><h2>Goal planner</h2><span class="total num">What-if only</span></div>
       <p class="hint">Try numbers here without changing your budget. Pick a goal to start from its figures, then change anything. Finish dates count from the current month.</p>
@@ -274,7 +320,9 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
         </div>
       </div>
     </section>
+  </section>
 
+  <section class="page" id="page-debts" data-pages="debts">
     <section class="block">
       <div class="block-head"><h2>Debts (avalanche order)</h2><span class="total num" id="debtTotal"></span></div>
       <p class="hint"><b>Enter:</b> name, current <b>balance</b>, yearly <b>APR %</b>, <b>minimum</b>, and which pay the minimum comes from. Rows re-sort by highest APR when you finish editing a field. The top row is the target: minimums on everything, all extra money on that one.</p>
@@ -292,9 +340,89 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
       <div class="avalanche" id="avalanche"></div>
       <p class="note">Projection assumes rates and minimums stay the same, interest is added monthly (APR / 12), and money from a paid-off debt rolls to the next target. Treat it as an estimate.</p>
     </section>
-  </div>
-  <p class="note ver" id="ver">Budget Tracker v1.1 · updated Dec 7, 2026</p>
+  </section>
+
+  <section class="page" id="page-history" data-pages="history">
+    <section class="block" id="histEdit" hidden>
+      <div class="block-head"><h2 id="editTitle"></h2><button type="button" class="primary" id="editDone">Done</button></div>
+      <p class="hint">Fix anything you missed. Changes save as you type and update History right away.</p>
+      <div class="pgrid">
+        <div class="pfield"><label for="edInc">Income (take-home total)</label><input type="number" id="edInc" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+        <div class="pfield"><label for="edSaved">Put toward goals</label><input type="number" id="edSaved" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+        <div class="pfield"><label for="edDebt">Debt payments</label><input type="number" id="edDebt" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <h3>Bills</h3>
+      <div class="tablebox"><table style="min-width:360px"><thead><tr><th>Bill</th><th class="r">Amount</th><th></th></tr></thead><tbody id="editBills"></tbody></table></div>
+      <div class="row"><button type="button" id="editAddBill">+ Add bill</button></div>
+      <h3>Expenses</h3>
+      <div class="tablebox"><table style="min-width:360px"><thead><tr><th>Category</th><th class="r">Spent</th><th></th></tr></thead><tbody id="editExp"></tbody></table></div>
+      <div class="row"><button type="button" id="editAddExp">+ Add expense</button></div>
+      <p class="note" id="editSum"></p>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Income vs spending</h2><span class="total num" id="histNote"></span></div>
+      <p class="hint" id="histEmpty">Each time you press <b>Start next month</b> on Home, that month is saved here. The month you are in shows live, marked "so far".</p>
+      <div class="chartwrap" id="histBox" style="display:block"><svg id="histChart" role="img" aria-label="Income and spending by month"></svg>
+        <div class="legend"><span><i style="background:var(--s1)"></i>Income</span><span><i style="background:var(--s2)"></i>Bills + spending</span></div></div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Month by month</h2></div>
+      <div class="tablebox"><table style="min-width:600px"><thead><tr><th>Month</th><th class="r">Income</th><th class="r">Bills</th><th class="r">Spending</th><th class="r">Saved + debt</th><th class="r">Left over</th><th></th></tr></thead><tbody id="histBody"></tbody></table></div>
+      <p class="note">Bills are the amounts you listed. Spending is the Actual column in Expenses. Saved + debt is what went to goals and debt payments.</p>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Spending habits</h2><span class="total num" id="habitNote"></span></div>
+      <p class="hint">Average per month for each bill and expense, across your saved months.</p>
+      <div class="hlist" id="habits"></div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Track one item</h2></div>
+      <p class="hint">Pick a bill or expense to see how it changed from month to month.</p>
+      <div class="row"><select id="trackSel" aria-label="Item to track" style="width:100%;max-width:360px"></select></div>
+      <div class="stats" id="trackStats"></div>
+      <div class="hlist" id="trackList"></div>
+    </section>
+  </section>
+
+  <section class="page" id="page-settings" data-pages="settings">
+    <section class="block">
+      <div class="block-head"><h2>Colors</h2><button type="button" id="themeReset">Reset to default</button></div>
+      <p class="hint">Pick a ready-made look, then fine-tune any color. Saved on this device only.</p>
+      <div class="presets" id="presets"></div>
+      <div class="cgrid" id="pickers"></div>
+      <details class="howto"><summary>Chart colors</summary>
+        <p class="hint">The eight colors used for pie slices, in order. Slices after the eighth reuse them.</p>
+        <div class="cgrid" id="seriesPickers" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:12px"><button type="button" id="seriesReset">Reset chart colors</button></div>
+      </details>
+      <p class="note neg" id="contrastNote" role="status"></p>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Your data</h2></div>
+      <p class="hint">Everything is saved in this browser only. Backup lets you copy or restore your numbers (colors are not included). Clear removes the example rows, or everything once you have entered your own.</p>
+      <div class="row">
+        <button id="backup" title="Download, copy or restore a backup of your data">Backup and restore</button>
+        <button id="clear" class="ghost" title="Removes the example rows so you can start with your own numbers">Clear examples</button>
+      </div>
+    </section>
+    <details class="howto">
+    <summary>How each section works</summary>
+    <dl>
+      <dt>Take-home</dt><dd>What the deposit for that pay period is, after tax. One row per source; most people have one row per pay.</dd>
+      <dt>Fixed bills</dt><dd>Costs that are about the same each month. Put each bill in the pay period you will pay it from, enter its amount, and tick Paid once it is paid. Ticked bills count as spent.</dd>
+      <dt>Expenses</dt><dd>Costs that vary: groceries, gas, eating out. Pick a category from the list, or choose Other to type your own. Budget what that half of the month can afford, then keep Actual updated as you spend.</dd>
+      <dt>Goals</dt><dd>Name, the finish amount, what is saved so far and what you add this month. "Paid from" picks which pay period the money comes out of.</dd>
+      <dt>History</dt><dd>Saved automatically when you press Start next month. Press Edit on a saved month to fix anything you forgot. Use it to see how income, bills and each spending category move over time.</dd>
+      <dt>Debts</dt><dd>Balance owed today, yearly APR %, and the minimum payment. "Paid from" is the pay period you make the minimum in. Extra money goes to the highest APR first.</dd>
+      <dt>Left after this pay</dt><dd>Take-home minus everything planned for that pay period (bills, expenses, goals, debts). Green means money to spare, red means you are short.</dd>
+    </dl>
+  </details>
+  </section>
+
+  <p class="note ver" id="ver">Budget Tracker v1.6 · updated Dec 12, 2026</p>
 </div>
+
+<nav class="nav" id="nav" aria-label="Sections"><div class="navin"><button type="button" data-go="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button type="button" data-go="income"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg><span>Income</span></button><button type="button" data-go="bills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Bills</span></button><button type="button" data-go="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Expenses</span></button><button type="button" data-go="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Goals</span></button><button type="button" data-go="debts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg><span>Debts</span></button><button type="button" data-go="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span></button><button type="button" data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M19 6h1"/><circle cx="16" cy="6" r="2.5"/><path d="M4 12h1M11 12h9"/><circle cx="8" cy="12" r="2.5"/><path d="M4 18h11M21 18h-1"/><circle cx="18" cy="18" r="2.5"/></svg><span>Settings</span></button></div></nav>
 
 <div class="overlay" id="overlay" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
@@ -430,20 +558,20 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
     [0, 1].forEach(function (k) {
       var p = el('div', { class: 'period', id: 'period' + k, role: 'tabpanel', 'aria-labelledby': 'tab' + k });
       p.innerHTML =
-        '<div class="summary" id="psum' + k + '"></div>' +
-        '<section class="block"><div class="block-head"><h2>Take-home</h2><span class="total num" id="incTotal' + k + '"></span></div>' +
+        '<div class="summary" id="psum' + k + '" data-sec="income"></div>' +
+        '<section class="block" data-sec="income"><div class="block-head"><h2>Take-home</h2><span class="total num" id="incTotal' + k + '"></span></div>' +
         '<p class="hint"><b>Enter:</b> a label and the amount deposited for <b>' + NAMES[k] + '</b>, after tax.</p>' +
         '<div class="tablebox"><table><thead><tr><th>Source</th><th class="r">Take-home</th><th></th></tr></thead><tbody id="incBody' + k + '"></tbody></table></div>' +
         '<div class="row"><button id="addInc' + k + '">+ Add income</button></div></section>' +
-        '<section class="block"><div class="block-head"><h2>Fixed bills</h2><span class="total num" id="fixTotal' + k + '"></span></div>' +
+        '<section class="block" data-sec="bills"><div class="block-head"><h2>Fixed bills</h2><span class="total num" id="fixTotal' + k + '"></span></div>' +
         '<p class="hint"><b>Enter:</b> each bill you pay from this pay and its <b>amount</b>. Tick <b>Paid</b> once it is paid and it counts as spent in the pie chart.</p>' +
         '<div class="tablebox"><table><thead><tr><th class="c" title="Tick when this bill is paid; it then counts as spent">Paid</th><th>Bill</th><th class="r">Amount</th><th></th></tr></thead><tbody id="fixBody' + k + '"></tbody></table></div>' +
         '<div class="row"><button id="addFix' + k + '">+ Add bill</button></div></section>' +
-        '<section class="block"><div class="block-head"><h2>Everyday spending</h2><span class="total num" id="varTotal' + k + '"></span></div>' +
-        '<p class="hint"><b>Enter:</b> a category, a <b>budget</b> for this half of the month, and keep <b>actual</b> updated as you spend.</p>' +
+        '<section class="block" data-sec="expenses"><div class="block-head"><h2>Expenses</h2><span class="total num" id="varTotal' + k + '"></span></div>' +
+        '<p class="hint"><b>Enter:</b> tap Add expense, pick a <b>category</b> from the list (or choose Other to type your own), set a <b>budget</b> for this half of the month, and keep <b>actual</b> updated as you spend.</p>' +
         '<div class="tablebox"><table style="min-width:640px"><thead><tr><th>Category</th><th class="r">Budget</th><th class="r">Actual</th><th class="r">Left</th><th>Used</th><th></th></tr></thead><tbody id="variBody' + k + '"></tbody></table></div>' +
-        '<div class="row"><button id="addVar' + k + '">+ Add category</button></div></section>' +
-        '<section class="block"><div class="block-head"><h2>Goals and debts from this pay</h2><span class="total num" id="allocTotal' + k + '"></span></div>' +
+        '<div class="row"><button id="addVar' + k + '">+ Add expense</button></div></section>' +
+        '<section class="block" data-sec="income"><div class="block-head"><h2>Goals and debts from this pay</h2><span class="total num" id="allocTotal' + k + '"></span></div>' +
         '<p class="hint">Filled in from the Goals and Debts sections below, based on each row\'s "Paid from" choice.</p>' +
         '<div class="tablebox"><table style="min-width:420px"><tbody id="allocBody' + k + '"></tbody></table></div></section>';
       host.appendChild(p);
@@ -456,7 +584,7 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
           onAdd: function (v) { S.periods[k].fix.push({ n: v.n, b: v.b, paid: v.paid }); renderSimple(k, 'fix'); } }, this);
       };
       $('addVar' + k).onclick = function () {
-        openAdd({ title: 'Add spending category · ' + NAMES[k], fields: [{ key: 'n', label: 'Category', type: 'text', ph: 'Groceries' }, { key: 'b', label: 'Budget for this half of the month', type: 'number', ph: '0.00' }, { key: 'a', label: 'Spent so far (optional)', type: 'number', ph: '0.00' }],
+        openAdd({ title: 'Add expense · ' + NAMES[k], fields: [{ key: 'n', label: 'Category', type: 'cat' }, { key: 'b', label: 'Budget for this half of the month', type: 'number', ph: '0.00' }, { key: 'a', label: 'Spent so far (optional)', type: 'number', ph: '0.00' }],
           onAdd: function (v) { S.periods[k].vari.push({ n: v.n, b: v.b, a: v.a }); renderSimple(k, 'vari'); } }, this);
       };
     });
@@ -611,7 +739,7 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
       if (!ab.children.length) ab.appendChild(el('tr', {}, [el('td', { class: 'empty', text: 'Nothing assigned to this pay yet. Choose "Paid from" on a goal or debt below.' })]));
 
       var ps = $('psum' + k); ps.textContent = '';
-      tile(ps, 'Take-home', money(inc)); tile(ps, 'Bills + spending', money(fixB + varB));
+      tile(ps, 'Take-home', money(inc)); tile(ps, 'Bills + expenses', money(fixB + varB));
       tile(ps, 'Goals + debts', money(alloc)); tile(ps, 'Spent so far', money(spent));
       tile(ps, 'Left after this pay', money(left), left < 0 ? 'neg' : 'pos');
       var ts = $('tabS' + k); ts.textContent = money(left) + ' left'; ts.className = 's ' + (left < 0 ? 'neg' : '');
@@ -622,6 +750,7 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
     tile(sm, 'Take-home income', money(tot.inc)); tile(sm, 'Planned out', money(tot.planned));
     var lo = tot.inc - tot.planned; tile(sm, 'Unassigned', money(lo), lo < 0 ? 'neg' : 'pos');
     tile(sm, 'Spent so far', money(tot.spent)); tile(sm, 'Debt paydown', money(payMonth)); tile(sm, 'Saving', money(goalMonth));
+    renderFlow(tot);
     $('exampleNote').hidden = !S.example;
     renderGoalStrip();
     syncPlannerOptions(); renderPlannerAll();
@@ -634,6 +763,28 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
   function closeAdd() {
     $('overlay').hidden = true;
     if (lastOpener && lastOpener.focus) lastOpener.focus();
+  }
+  var EXPENSE_CATS = ['Groceries', 'Eating out', 'Coffee and snacks', 'Fuel', 'Transit and parking', 'Car maintenance', 'Entertainment', 'Subscriptions', 'Clothing', 'Health and pharmacy', 'Personal care', 'Household supplies', 'Home and garden', 'Pets', 'Kids', 'Gifts', 'Travel', 'Education', 'Fitness', 'Donations', 'Fees and misc.'];
+  // a dropdown of common categories plus an Other choice that reveals a text box; behaves like one input with a .value
+  function makeCatPicker(id) {
+    var sel = el('select', { id: id }), txt = el('input', { id: id + 'Txt', type: 'text', placeholder: 'Type your own category', 'aria-label': 'Your own category', autocomplete: 'off' });
+    txt.hidden = true;
+    sel.appendChild(el('option', { value: '', text: 'Choose a category…' }));
+    sel.appendChild(el('option', { value: '__other', text: 'Other (type your own)…' }));
+    var seen = {}, mine = [];
+    EXPENSE_CATS.forEach(function (c) { seen[c.toLowerCase()] = 1; });
+    S.periods.forEach(function (P) { P.vari.forEach(function (o) { var n = (o.n || '').trim(), k = n.toLowerCase(); if (n && !seen[k]) { seen[k] = 1; mine.push(n); } }); });
+    if (mine.length) { var g1 = el('optgroup', { label: 'Your categories' }); mine.sort().forEach(function (n) { g1.appendChild(el('option', { value: n, text: n })); }); sel.appendChild(g1); }
+    var g2 = el('optgroup', { label: 'Common' });
+    EXPENSE_CATS.forEach(function (c) { g2.appendChild(el('option', { value: c, text: c })); });
+    sel.appendChild(g2);
+    sel.addEventListener('change', function () { txt.hidden = sel.value !== '__other'; if (!txt.hidden) txt.focus(); });
+    return {
+      sel: sel, txt: txt,
+      get value() { return sel.value === '__other' ? txt.value : sel.value; },
+      set value(v) { sel.value = ''; txt.value = ''; txt.hidden = true; },
+      focus: function () { sel.focus(); }
+    };
   }
   function openAdd(spec, opener) {
     var form = $('dlgForm'), inputs = {};
@@ -648,6 +799,10 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
         inp = el('select', { id: id });
         NAMES.forEach(function (nm, k) { inp.appendChild(el('option', { value: k, text: nm })); });
         inp.value = '0';
+      } else if (f.type === 'cat') {
+        inp = makeCatPicker(id); inputs[f.key] = inp;
+        wrap.appendChild(inp.sel); wrap.appendChild(inp.txt); form.appendChild(wrap);
+        return;
       } else if (f.type === 'check') {
         inp = el('input', { id: id, type: 'checkbox' }); wrap.className = 'dfield dcheck';
       } else {
@@ -664,8 +819,8 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
         var x = inputs[f.key].value;
         v[f.key] = f.type === 'check' ? inputs[f.key].checked : f.type === 'number' ? num(x) : f.type === 'select' ? parseInt(x, 10) : x.trim();
       });
-      if (spec.fields[0].type === 'text' && !v[spec.fields[0].key]) {
-        $('dlgOk').textContent = ''; $('dlgErr').textContent = 'Enter a name first.'; first.focus(); return;
+      if ((spec.fields[0].type === 'text' || spec.fields[0].type === 'cat') && !v[spec.fields[0].key]) {
+        $('dlgOk').textContent = ''; $('dlgErr').textContent = spec.fields[0].type === 'cat' ? 'Choose a category, or pick Other and type your own.' : 'Enter a name first.'; first.focus(); return;
       }
       spec.onAdd(v); save(); recalc();
       if (again) {
@@ -829,7 +984,19 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
     return monthStr(new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1 + d, 1));
   }
   function monthName(str) { return new Date(str + '-01T12:00:00').toLocaleString('en-CA', { month: 'long', year: 'numeric' }); }
+  function snapshot() {
+    var bills = [], exp = [], inc = 0;
+    S.periods.forEach(function (P, k) {
+      inc += sum(P.income, 'e');
+      P.fix.forEach(function (o) { bills.push({ n: o.n, v: num(o.b), p: k }); });
+      P.vari.forEach(function (o) { exp.push({ n: o.n, v: num(o.a), b: num(o.b), p: k }); });
+    });
+    return { month: S.month, income: inc, bills: bills, exp: exp, saved: ALLOC.goal[0] + ALLOC.goal[1], debt: ALLOC.debt[0] + ALLOC.debt[1], debtBal: sum(S.debts, 'b') };
+  }
   function startNextMonth() {
+    S.history = (S.history || []).filter(function (h) { return h.month !== S.month; });
+    S.history.push(snapshot());
+    S.history.sort(function (a, b) { return a.month < b.month ? -1 : 1; });
     S.reached = S.reached || [];
     S.goals = S.goals.filter(function (g) {
       g.s = num(g.s) + goalEff(g);
@@ -899,21 +1066,23 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
     document.querySelectorAll('#chartBlock [data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === CH.mode ? 'true' : 'false'); });
     document.querySelectorAll('#chartBlock [data-scope]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-scope') === CH.scope ? 'true' : 'false'); });
     // colour follows the item: slots come from the whole-month budget ranking, so toggling never repaints a slice
-    var slot = {};
-    collect('budget', 'all').slice(0, 6).forEach(function (d, i) { slot[d.name.toLowerCase()] = i + 1; });
-    var slices = [], other = 0;
-    collect(CH.mode, CH.scope).forEach(function (d) {
-      var s = slot[d.name.toLowerCase()];
-      if (s) slices.push({ name: d.name, amt: d.amt, color: 'var(--s' + s + ')' }); else other += d.amt;
+    var slot = {}, nSlot = 0;
+    collect('budget', 'all').forEach(function (d) { slot[d.name.toLowerCase()] = nSlot++; });
+    var view = collect(CH.mode, CH.scope);
+    view.forEach(function (d) { if (slot[d.name.toLowerCase()] === undefined) slot[d.name.toLowerCase()] = nSlot++; });
+    var MAXS = 12, slices = [], other = 0, nOther = 0;
+    view.forEach(function (d, i) {
+      if (view.length > MAXS && i >= MAXS - 1) { other += d.amt; nOther++; return; }
+      slices.push({ name: d.name, amt: d.amt, color: 'var(--s' + (slot[d.name.toLowerCase()] % 8 + 1) + ')' });
     });
-    if (other > 0) slices.push({ name: 'Other', amt: other, color: 'var(--s-other)' });
+    if (other > 0) slices.push({ name: 'Smaller items (' + nOther + ')', amt: other, color: 'var(--s-other)' });
     var total = slices.reduce(function (t, s) { return t + s.amt; }, 0);
     svg.textContent = ''; list.textContent = '';
     $('chartTotal').textContent = (CH.mode === 'actual' ? 'Spent ' : 'Budgeted ') + money(total);
-    $('chartNote').textContent = CH.mode === 'budget' ? 'Budgeted includes goal contributions and debt payments. Spent so far covers bills and everyday spending only.' : 'Spent so far counts bills you have ticked as paid, plus the Actual amounts in everyday spending.';
+    $('chartNote').textContent = CH.mode === 'budget' ? 'Budgeted includes goal contributions and debt payments. Spent so far covers bills and expenses only.' : 'Spent so far counts bills you have ticked as paid, plus the Actual amounts in expenses.';
     if (total <= 0) {
       svg.style.display = 'none';
-      list.appendChild(el('p', { class: 'chart-empty', text: CH.mode === 'actual' ? 'Nothing spent yet. Enter Actual amounts on a pay tab, or switch to Budgeted.' : 'Nothing budgeted yet. Add bills and spending categories on a pay tab.' }));
+      list.appendChild(el('p', { class: 'chart-empty', text: CH.mode === 'actual' ? 'Nothing spent yet. Enter Actual amounts on a pay tab, or switch to Budgeted.' : 'Nothing budgeted yet. Add bills and expenses on a pay tab.' }));
       return;
     }
     svg.style.display = '';
@@ -961,6 +1130,7 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
     $('month').value = S.month || monthStr(new Date());
     var t = 0; try { t = parseInt(localStorage.getItem(TABKEY), 10) === 1 ? 1 : 0; } catch (e) {}
     showTab(t);
+    applyView();
   }
   $('tab0').onclick = function () { showTab(0); };
   $('tab1').onclick = function () { showTab(1); };
@@ -986,7 +1156,7 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
   $('extraFrom').addEventListener('change', function () { S.extraFrom = parseInt(this.value, 10); save(); recalc(); });
   $('month').addEventListener('change', function () { S.month = this.value; save(); recalc(); });
   $('clear').onclick = function () {
-    openConfirm('Clear everything?', 'This removes every row on both pay tabs, plus all goals and debts, including anything you added yourself. It cannot be undone.', 'Yes, clear it all', function () {
+    openConfirm('Clear everything?', 'This removes every row on both pay tabs, plus all goals, debts and saved history, including anything you added yourself. It cannot be undone.', 'Yes, clear it all', function () {
       S = blank(S.month || monthStr(new Date())); save(); renderAll();
     }, this);
   };
@@ -1006,9 +1176,318 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
   $('nextMonth').onclick = function () {
     var nxt = monthAdd(S.month, 1);
     openConfirm('Start ' + monthName(nxt) + '?',
-      'Each goal\'s saved amount grows by its planned contribution, and goals that reach their target move to Reached. Bills are unticked and everyday spending Actuals go back to zero. Income and budgets stay. Debt balances are not changed, so update them from your statements.',
+      'This month is saved to History first. Each goal\'s saved amount grows by its planned contribution, and goals that reach their target move to Reached. Bills are unticked and expense Actuals go back to zero. Income and budgets stay. Debt balances are not changed, so update them from your statements.',
       'Start ' + monthName(nxt), startNextMonth, this, 'primary');
   };
+
+  /* ---------- History ---------- */
+  function sumv(a) { return a.reduce(function (t, o) { return t + num(o.v); }, 0); }
+  function totals(h) {
+    var b = sumv(h.bills || []), sp = sumv(h.exp || []), sd = num(h.saved) + num(h.debt);
+    return { inc: num(h.income), bills: b, spend: sp, sd: sd, left: num(h.income) - b - sp - sd };
+  }
+  function histRows() {
+    var rows = (S.history || []).filter(function (h) { return h.month !== S.month; }).map(function (h) { return { h: h, live: false }; });
+    rows.push({ h: snapshot(), live: true });
+    rows.sort(function (a, b) { return a.h.month < b.h.month ? -1 : 1; });
+    return rows;
+  }
+  function shortMonth(ym) { return new Date(ym + '-01T12:00:00').toLocaleString('en-CA', { month: 'short' }); }
+  function monthYr(ym) { return new Date(ym + '-01T12:00:00').toLocaleString('en-CA', { month: 'short', year: 'numeric' }); }
+  function itemMap(h) {
+    var m = {};
+    function add(type, o) {
+      var nm = cleanName(o.n), key = type + ':' + nm.toLowerCase();
+      if (!(num(o.v) > 0)) return;
+      if (!m[key]) m[key] = { key: key, type: type, name: nm, v: 0 };
+      m[key].v += num(o.v);
+    }
+    (h.bills || []).forEach(function (o) { add('Bill', o); });
+    (h.exp || []).forEach(function (o) { add('Expense', o); });
+    return m;
+  }
+  function drawHistChart(rows) {
+    var svg = $('histChart'); svg.textContent = '';
+    var data = rows.slice(-12), W = Math.max(280, Math.round($('histBox').clientWidth - 32)) || 340, H = 200, L = 46, B = 24, T0 = 10, R = 6;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var mx = 0; data.forEach(function (r) { var t = totals(r.h); mx = Math.max(mx, t.inc, t.bills + t.spend); });
+    if (!(mx > 0)) mx = 1;
+    var mag = Math.pow(10, Math.floor(Math.log10(mx))), step = [1, 2, 2.5, 5, 10].map(function (f) { return f * mag; }).filter(function (v) { return mx / v <= 4.001; })[0] || mag * 10, top = Math.ceil(mx / step) * step;
+    function ns(tag, a) { var n = document.createElementNS(SVGNS, tag); Object.keys(a || {}).forEach(function (k) { n.setAttribute(k, a[k]); }); return n; }
+    var ph = H - B - T0;
+    for (var v = 0; v <= top + 1e-6; v += step) {
+      var y = T0 + ph - v / top * ph;
+      svg.appendChild(ns('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: 'var(--line)', 'stroke-width': 1 }));
+      var tx = ns('text', { x: L - 6, y: y + 4, 'text-anchor': 'end' }); tx.textContent = v >= 1000 ? (v / 1000) + 'k' : String(v); svg.appendChild(tx);
+    }
+    var gw = (W - L - R) / data.length, bw = Math.max(4, Math.min(26, gw * 0.36));
+    data.forEach(function (r, i) {
+      var t = totals(r.h), cx = L + gw * i + gw / 2, sp = t.bills + t.spend;
+      [[t.inc, 'bi', 'Income', -bw - 1], [sp, 'bs', 'Bills + spending', 1]].forEach(function (b) {
+        var hh = Math.max(b[0] > 0 ? 2 : 0, b[0] / top * ph), rc = ns('rect', { class: b[1], x: cx + b[3], y: T0 + ph - hh, width: bw, height: hh, rx: 2 });
+        var tt = ns('title'); tt.textContent = monthYr(r.h.month) + ' · ' + b[2] + ' ' + money(b[0]); rc.appendChild(tt); svg.appendChild(rc);
+      });
+      var lb = ns('text', { x: cx, y: H - 6, 'text-anchor': 'middle' }); lb.textContent = shortMonth(r.h.month); svg.appendChild(lb);
+    });
+  }
+  var EDIT = null;
+  function openEdit(h) { EDIT = h; renderHistory(); window.scrollTo(0, 0); }
+  function editSum() {
+    var t = totals(EDIT);
+    $('editSum').textContent = 'Income ' + money(t.inc) + ' · Bills ' + money(t.bills) + ' · Spending ' + money(t.spend) + ' · Goals + debt ' + money(t.sd) + ' · Left over ' + money(t.left);
+  }
+  function editRows(key, tbId) {
+    var tb = $(tbId); tb.textContent = '';
+    EDIT[key].forEach(function (o, i) {
+      var tr = el('tr'), n = el('input', { type: 'text', 'aria-label': 'Name' }), v = el('input', { type: 'number', 'aria-label': 'Amount', min: 0, step: '0.01', placeholder: '0' });
+      n.value = o.n || ''; n.oninput = function () { o.n = n.value; save(); editSum(); };
+      v.value = num(o.v) ? o.v : ''; v.onfocus = function () { v.select(); }; v.oninput = function () { o.v = num(v.value); save(); editSum(); };
+      var x = el('button', { class: 'x', 'aria-label': 'Remove row', text: '✕' });
+      x.onclick = function () { EDIT[key].splice(i, 1); save(); renderEdit(); };
+      tr.appendChild(el('td', {}, [n])); tr.appendChild(el('td', { class: 'r' }, [v])); tr.appendChild(el('td', { class: 'del' }, [x])); tb.appendChild(tr);
+    });
+    if (!EDIT[key].length) tb.appendChild(el('tr', {}, [el('td', { class: 'empty', colspan: 3, text: 'Nothing here yet.' })]));
+  }
+  function renderEdit() {
+    $('editTitle').textContent = 'Editing ' + monthName(EDIT.month);
+    $('edInc').value = num(EDIT.income) || ''; $('edSaved').value = num(EDIT.saved) || ''; $('edDebt').value = num(EDIT.debt) || '';
+    editRows('bills', 'editBills'); editRows('exp', 'editExp'); editSum();
+  }
+  [['edInc', 'income'], ['edSaved', 'saved'], ['edDebt', 'debt']].forEach(function (f) {
+    $(f[0]).addEventListener('focus', function () { this.select(); });
+    $(f[0]).addEventListener('input', function () { if (!EDIT) return; EDIT[f[1]] = num(this.value); save(); editSum(); });
+  });
+  $('editDone').onclick = function () { EDIT = null; renderHistory(); window.scrollTo(0, 0); };
+  $('editAddBill').onclick = function () {
+    openAdd({ title: 'Add bill · ' + monthName(EDIT.month), fields: [{ key: 'n', label: 'Bill name', type: 'text', ph: 'Rent' }, { key: 'v', label: 'Amount', type: 'number', ph: '0.00' }],
+      onAdd: function (v) { EDIT.bills.push({ n: v.n, v: v.v, p: 0 }); renderEdit(); } }, this);
+  };
+  $('editAddExp').onclick = function () {
+    openAdd({ title: 'Add expense · ' + monthName(EDIT.month), fields: [{ key: 'n', label: 'Category', type: 'cat' }, { key: 'v', label: 'Amount spent', type: 'number', ph: '0.00' }],
+      onAdd: function (v) { EDIT.exp.push({ n: v.n, v: v.v, b: 0, p: 0 }); renderEdit(); } }, this);
+  };
+  function renderFlow(tot) {
+    var inc = tot.inc, out = tot.spent, plan = tot.planned, mx = Math.max(inc, out, plan, 1);
+    $('flowIn').style.width = inc / mx * 100 + '%'; $('flowOut').style.width = out / mx * 100 + '%'; $('flowPlan').style.width = plan / mx * 100 + '%';
+    $('flowInV').textContent = money(inc); $('flowOutV').textContent = money(out); $('flowPlanV').textContent = money(plan);
+    var pct = inc > 0 ? Math.round(out / inc * 100) : 0, left = inc - out;
+    $('flowTotal').textContent = inc > 0 ? pct + '% of income spent' : '';
+    $('flowNote').textContent = inc > 0
+      ? (left >= 0 ? money(left) + ' of your money in has not been spent yet.' : 'You have spent ' + money(-left) + ' more than came in.') + (plan > inc ? ' Planned spending is ' + money(plan - inc) + ' above your income.' : '')
+      : 'Add your take-home on the Income tab to compare it with what goes out.';
+  }
+  function renderHistory() {
+    $('histEdit').hidden = !EDIT;
+    document.querySelectorAll('#page-history > section:not(#histEdit)').forEach(function (x) { x.hidden = !!EDIT; });
+    if (EDIT) { renderEdit(); return; }
+    var rows = histRows(), saved = rows.filter(function (r) { return !r.live; });
+    var hasData = rows.some(function (r) { var t = totals(r.h); return t.inc > 0 || t.bills > 0 || t.spend > 0; });
+    $('histEmpty').hidden = saved.length > 0;
+    $('histBox').hidden = !hasData;
+    $('histNote').textContent = saved.length ? saved.length + ' saved month' + (saved.length === 1 ? '' : 's') : 'No saved months yet';
+    if (hasData) drawHistChart(rows);
+    // table, newest first
+    var tb = $('histBody'); tb.textContent = '';
+    rows.slice().reverse().forEach(function (r) {
+      var t = totals(r.h), tr = el('tr');
+      tr.appendChild(el('td', { text: monthYr(r.h.month) + (r.live ? ' · so far' : ''), style: 'white-space:nowrap' }));
+      [t.inc, t.bills, t.spend, t.sd].forEach(function (v) { tr.appendChild(el('td', { class: 'calc', text: money(v) })); });
+      tr.appendChild(el('td', { class: 'calc ' + (t.left < 0 ? 'neg' : 'pos'), text: money(t.left) }));
+      var cell = el('td', { style: 'white-space:nowrap; text-align:right' });
+      if (!r.live) {
+        var eb = el('button', { text: 'Edit', 'aria-label': 'Edit ' + monthYr(r.h.month), style: 'padding:2px 10px' });
+        eb.onclick = function () { openEdit(r.h); };
+        cell.appendChild(eb);
+        var x = el('button', { class: 'x', 'aria-label': 'Remove ' + monthYr(r.h.month) + ' from history', text: '✕' });
+        x.onclick = function () {
+          openConfirm('Remove ' + monthName(r.h.month) + '?', 'This deletes the saved record for that month only. It cannot be undone.', 'Remove', function () {
+            S.history = (S.history || []).filter(function (h) { return h !== r.h; }); save(); renderHistory();
+          }, x, 'danger');
+        };
+        cell.appendChild(x);
+      }
+      tr.appendChild(cell); tb.appendChild(tr);
+    });
+    // habits: average per month over saved months (or the live month if none)
+    var src = saved.length ? saved : rows, agg = {};
+    src.forEach(function (r) {
+      var m = itemMap(r.h);
+      Object.keys(m).forEach(function (k) { if (!agg[k]) agg[k] = { name: m[k].name, type: m[k].type, sum: 0, n: 0 }; agg[k].sum += m[k].v; agg[k].n++; });
+    });
+    var list = Object.keys(agg).map(function (k) { var a = agg[k]; a.avg = a.sum / a.n; return a; }).sort(function (a, b) { return b.avg - a.avg; });
+    var hb = $('habits'); hb.textContent = '';
+    $('habitNote').textContent = saved.length ? 'Over ' + saved.length + ' month' + (saved.length === 1 ? '' : 's') : 'This month so far';
+    if (!list.length) hb.appendChild(el('p', { class: 'chart-empty', text: 'Nothing to show yet. Add bills and expenses first.' }));
+    var top = list.length ? list[0].avg : 1;
+    list.slice(0, 12).forEach(function (a) {
+      var bar = el('div', { class: 'hbar' }, [el('i')]); bar.firstChild.style.width = Math.max(2, a.avg / top * 100) + '%';
+      hb.appendChild(el('div', { class: 'hrow' }, [el('span', { class: 'nm', text: a.name }), bar, el('span', { class: 'am', text: money(a.avg) })]));
+    });
+    // track one item
+    var sel = $('trackSel'), prev = sel.value, all = {};
+    rows.forEach(function (r) { var m = itemMap(r.h); Object.keys(m).forEach(function (k) { all[k] = m[k]; }); });
+    var keys = Object.keys(all).sort(function (a, b) { return all[a].type === all[b].type ? all[a].name.localeCompare(all[b].name) : (all[a].type < all[b].type ? -1 : 1); });
+    sel.textContent = '';
+    var og = {};
+    keys.forEach(function (k) {
+      var t = all[k].type;
+      if (!og[t]) { og[t] = el('optgroup', { label: t === 'Bill' ? 'Bills' : 'Expenses' }); sel.appendChild(og[t]); }
+      og[t].appendChild(el('option', { value: k, text: all[k].name }));
+    });
+    if (keys.indexOf(prev) >= 0) sel.value = prev;
+    renderTrack(rows, saved);
+  }
+  function renderTrack(rows, saved) {
+    var key = $('trackSel').value, st = $('trackStats'), tl = $('trackList'); st.textContent = ''; tl.textContent = '';
+    if (!key) { tl.appendChild(el('p', { class: 'chart-empty', text: 'No bills or expenses to track yet.' })); return; }
+    var vals = rows.map(function (r) { var m = itemMap(r.h); return { month: r.h.month, v: m[key] ? m[key].v : 0, live: r.live }; });
+    var sv = vals.filter(function (x) { return !x.live; }), base = sv.length ? sv : vals, nz = base.filter(function (x) { return x.v > 0; });
+    function stat(l, v, sub) { st.appendChild(el('div', { class: 'card' }, [el('span', { class: 'small', text: l }), el('span', { class: 'big', text: v }), el('span', { class: 'small', text: sub || '' })])); }
+    if (nz.length) {
+      var avg = nz.reduce(function (t, x) { return t + x.v; }, 0) / nz.length;
+      var hi = nz.reduce(function (a, b) { return b.v > a.v ? b : a; }), lo = nz.reduce(function (a, b) { return b.v < a.v ? b : a; });
+      stat('Average', money(avg), nz.length + ' month' + (nz.length === 1 ? '' : 's'));
+      stat('Highest', money(hi.v), monthYr(hi.month)); stat('Lowest', money(lo.v), monthYr(lo.month));
+    }
+    var mx = Math.max.apply(null, vals.map(function (x) { return x.v; }).concat([1]));
+    vals.slice().reverse().forEach(function (x, i, arr) {
+      var older = arr[i + 1], d = '';
+      if (older && older.v > 0 && x.v > 0) { var diff = x.v - older.v; d = diff === 0 ? 'no change' : (diff > 0 ? '+' : '−') + money(Math.abs(diff)); }
+      var bar = el('div', { class: 'hbar' }, [el('i')]); bar.firstChild.style.width = (x.v / mx * 100) + '%';
+      tl.appendChild(el('div', { class: 'hrow' }, [el('span', { class: 'nm', text: monthYr(x.month) + (x.live ? ' · so far' : '') }), bar,
+        el('span', { class: 'am', text: x.v > 0 ? money(x.v) : '—' })]));
+      if (d) { tl.lastChild.querySelector('.nm').appendChild(el('div', { class: 'd', text: d })); }
+    });
+  }
+  $('trackSel').addEventListener('change', function () { var rows = histRows(); renderTrack(rows, rows.filter(function (r) { return !r.live; })); });
+  window.addEventListener('resize', function () { if (PAGE === 'history') renderHistory(); });
+
+  /* ---------- Pages (bottom bar) ---------- */
+  var PAGE = 'home';
+  var PAGEINFO = {
+    home: ['Monthly Budget Tracker', 'Paid on the 15th and the last day. Everything is saved in this browser only.'],
+    income: ['Income', 'What actually hits your account on each pay, after tax.'],
+    bills: ['Bills', 'Fixed costs you pay from each pay. Tick Paid once a bill is paid.'],
+    expenses: ['Expenses', 'Everyday spending by category. Set a budget, then keep Actual updated.'],
+    goals: ['Goals', 'Savings targets that carry over until they are met.'],
+    debts: ['Debts', 'Sorted by highest interest first (avalanche method).'],
+    history: ['History', 'Saved months: compare income, bills and spending over time.'],
+    settings: ['Settings', 'Colors, backup and help.']
+  };
+  function applyView() {
+    document.querySelectorAll('.page').forEach(function (pg) { pg.hidden = (' ' + pg.getAttribute('data-pages') + ' ').indexOf(' ' + PAGE + ' ') < 0; });
+    document.querySelectorAll('[data-sec]').forEach(function (x) { x.hidden = x.getAttribute('data-sec') !== PAGE; });
+    document.querySelectorAll('#nav [data-go]').forEach(function (b) {
+      if (b.getAttribute('data-go') === PAGE) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $('pageTitle').textContent = PAGEINFO[PAGE][0]; $('pageSub').textContent = PAGEINFO[PAGE][1];
+  }
+  function showPage(p) {
+    PAGE = p; if (p !== 'history') EDIT = null; applyView(); window.scrollTo(0, 0);
+    if (p === 'settings') refreshColorUI();
+    if (p === 'history') renderHistory();
+  }
+  document.querySelectorAll('#nav [data-go]').forEach(function (b) { b.onclick = function () { showPage(b.getAttribute('data-go')); }; });
+
+  /* ---------- Colors ---------- */
+  var THEME_KEY = 'budget-tracker-theme', T = null;
+  var LIGHT_S = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'], LIGHT_O = '#9aa8a3';
+  var DARK_S = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'], DARK_O = '#5c6e68';
+  var PRESETS = [
+    { id: 'default', name: 'Match device' },
+    { id: 'ocean', name: 'Ocean', bg: '#f1f5fb', surface: '#ffffff', fg: '#14202e', accent: '#1f5fbf' },
+    { id: 'violet', name: 'Violet', bg: '#f5f2fb', surface: '#ffffff', fg: '#1d1830', accent: '#6a3fc2' },
+    { id: 'rose', name: 'Rose', bg: '#fbf3f5', surface: '#ffffff', fg: '#2b1820', accent: '#b8325f' },
+    { id: 'sand', name: 'Sand', bg: '#f8f3ea', surface: '#fffdf8', fg: '#2a2114', accent: '#9a5b00' },
+    { id: 'slate', name: 'Slate', bg: '#f0f1f3', surface: '#ffffff', fg: '#16181c', accent: '#2f3b4a' },
+    { id: 'midnight', name: 'Midnight', bg: '#0c1220', surface: '#141c2f', fg: '#e6ecfa', accent: '#7aa7ff' },
+    { id: 'forest', name: 'Forest', bg: '#0e1713', surface: '#16241d', fg: '#e3efe7', accent: '#6fd08c' },
+    { id: 'charcoal', name: 'Charcoal', bg: '#121212', surface: '#1e1e20', fg: '#ececec', accent: '#ffb454' }
+  ];
+  var FIELDS = [['accent', 'Accent', '--accent'], ['bg', 'Background', '--bg'], ['surface', 'Cards', '--surface'], ['fg', 'Text', '--fg']];
+  var THEME_VARS = ['--bg', '--surface', '--fg', '--muted', '--line', '--field', '--accent', '--accent-soft', '--on-accent', '--good', '--warn', '--bad', '--s-other']
+    .concat([1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '--s' + i; }));
+  function isHex(x) { return typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x); }
+  function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function toHex(a) { return '#' + a.map(function (v) { return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0'); }).join(''); }
+  function mix(a, b, t) { var x = rgb(a), y = rgb(b); return toHex([0, 1, 2].map(function (i) { return x[i] * t + y[i] * (1 - t); })); }
+  function lum(h) {
+    var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  try { var tr = localStorage.getItem(THEME_KEY); T = tr ? JSON.parse(tr) : null; } catch (e) { T = null; }
+  if (!T || !isHex(T.bg) || !isHex(T.surface) || !isHex(T.fg) || !isHex(T.accent)) T = null;
+  else if (T.series && (!Array.isArray(T.series) || T.series.length !== 8 || !T.series.every(isHex))) T.series = null;
+  function saveTheme() { try { if (T) localStorage.setItem(THEME_KEY, JSON.stringify(T)); else localStorage.removeItem(THEME_KEY); } catch (e) {} }
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function currentBase() { var o = {}; FIELDS.forEach(function (f) { o[f[0]] = cssVar(f[2]); }); return o; }
+  function currentSeries() { return [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return cssVar('--s' + i); }); }
+  function applyTheme() {
+    var st = document.documentElement.style;
+    THEME_VARS.forEach(function (v) { st.removeProperty(v); });
+    st.removeProperty('color-scheme');
+    var mt = document.querySelector('meta[name="theme-color"]');
+    if (mt && !mt.getAttribute('data-def')) mt.setAttribute('data-def', mt.getAttribute('content') || '');
+    if (mt) mt.setAttribute('content', T ? T.surface : mt.getAttribute('data-def'));
+    if (!T) return;
+    var dark = lum(T.bg) < 0.18, v = {
+      '--bg': T.bg, '--surface': T.surface, '--fg': T.fg, '--accent': T.accent,
+      '--muted': mix(T.fg, T.bg, 0.62), '--line': mix(T.fg, T.bg, 0.17), '--field': mix(T.bg, T.surface, 0.55),
+      '--accent-soft': mix(T.accent, T.surface, dark ? 0.24 : 0.14),
+      '--on-accent': ratio(T.accent, '#ffffff') >= ratio(T.accent, '#101010') ? '#ffffff' : '#101010',
+      '--good': dark ? '#5fcf8a' : '#1a7a43', '--warn': dark ? '#e3a645' : '#a56200', '--bad': dark ? '#ff8a80' : '#b3261e',
+      '--s-other': dark ? DARK_O : LIGHT_O
+    };
+    var ser = T.series || (dark ? DARK_S : LIGHT_S);
+    ser.forEach(function (c, i) { v['--s' + (i + 1)] = c; });
+    Object.keys(v).forEach(function (k) { st.setProperty(k, v[k]); });
+    st.setProperty('color-scheme', dark ? 'dark' : 'light');
+  }
+  function ensureT() { if (!T) { T = currentBase(); T.preset = 'custom'; T.series = null; } }
+  function refreshColorUI() {
+    var base = currentBase(), ser = currentSeries();
+    FIELDS.forEach(function (f) {
+      var i = $('th_' + f[0]); if (isHex(base[f[0]]) && i.value.toLowerCase() !== base[f[0]].toLowerCase()) i.value = base[f[0]];
+      $('thv_' + f[0]).textContent = base[f[0]];
+    });
+    ser.forEach(function (c, i) { var inp = $('ths_' + i); if (isHex(c) && inp.value.toLowerCase() !== c.toLowerCase()) inp.value = c; });
+    document.querySelectorAll('#presets .preset').forEach(function (b) {
+      var id = b.getAttribute('data-id');
+      b.setAttribute('aria-pressed', (T ? T.preset === id : id === 'default') ? 'true' : 'false');
+    });
+    var bad = [];
+    if (isHex(base.fg) && isHex(base.surface) && ratio(base.fg, base.surface) < 4.5) bad.push('text on cards');
+    if (isHex(base.fg) && isHex(base.bg) && ratio(base.fg, base.bg) < 4.5) bad.push('text on the background');
+    if (isHex(base.accent) && isHex(base.surface) && ratio(base.accent, base.surface) < 4.5) bad.push('accent-colored text');
+    $('contrastNote').textContent = bad.length ? 'Heads up: ' + bad.join(', ') + ' may be hard to read with these colors. Try a lighter or darker choice.' : '';
+  }
+  function themeChanged() { applyTheme(); saveTheme(); refreshColorUI(); }
+  PRESETS.forEach(function (p) {
+    var pv = el('span', { class: 'pv' }), chip = el('i'), dot = el('b');
+    if (p.bg) { pv.style.background = p.bg; chip.style.background = p.surface; dot.style.background = p.accent; }
+    else { pv.style.background = 'linear-gradient(90deg,#f2f5f4 50%,#0f1816 50%)'; chip.style.background = 'rgba(255,255,255,.55)'; dot.style.background = '#0d6b5b'; }
+    pv.appendChild(chip); pv.appendChild(dot);
+    var b = el('button', { type: 'button', class: 'preset', 'data-id': p.id, 'aria-pressed': 'false' }, [pv, el('span', { text: p.name })]);
+    b.onclick = function () {
+      T = p.bg ? { preset: p.id, bg: p.bg, surface: p.surface, fg: p.fg, accent: p.accent, series: null } : null;
+      themeChanged();
+    };
+    $('presets').appendChild(b);
+  });
+  FIELDS.forEach(function (f) {
+    var inp = el('input', { type: 'color', id: 'th_' + f[0] }), lab = el('label', { for: 'th_' + f[0], text: f[1] }), code = el('code', { id: 'thv_' + f[0] });
+    inp.addEventListener('input', function () { ensureT(); T[f[0]] = inp.value; T.preset = 'custom'; themeChanged(); });
+    $('pickers').appendChild(el('div', { class: 'cfield' }, [inp, el('div', {}, [lab, code])]));
+  });
+  for (var si = 0; si < 8; si++) (function (i) {
+    var inp = el('input', { type: 'color', id: 'ths_' + i, 'aria-label': 'Chart color ' + (i + 1) });
+    inp.addEventListener('input', function () { ensureT(); if (!T.series) T.series = currentSeries(); T.series[i] = inp.value; T.preset = 'custom'; themeChanged(); });
+    $('seriesPickers').appendChild(el('div', { class: 'cfield' }, [inp, el('div', {}, [el('label', { for: 'ths_' + i, text: 'Color ' + (i + 1) })])]));
+  })(si);
+  $('seriesReset').onclick = function () { if (T) { T.series = null; themeChanged(); } };
+  $('themeReset').onclick = function () { T = null; themeChanged(); };
+  applyTheme(); refreshColorUI();
 
   renderAll();
   if (!collect('actual', 'all').length) { CH.mode = 'budget'; renderChart(); }
@@ -1016,7 +1495,6 @@ button.primary { background: var(--accent); color: var(--surface); border-color:
   if (plOpts.length > 1) { $('plGoal').value = plOpts[1].value; $('plGoal').dispatchEvent(new Event('change')); } else renderPlannerOne();
 })();
 </script>
-
 <script>if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Bump this name together with the version label in index.html whenever the page changes.
-const CACHE = 'budget-tracker-v1.1';
+const CACHE = 'budget-tracker-v1.6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon.svg'];
 
 self.addEventListener('install', (e) => {
